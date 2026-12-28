@@ -732,6 +732,184 @@
       color: var(--line-color);
     }
 
+    .walk-stepper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+    }
+
+    .walk-stepper-info {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .walk-stepper-info strong {
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    .walk-stepper-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stepper-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--surface-border);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .stepper-btn:active {
+      background: #E5E7EB;
+      transform: scale(0.94);
+    }
+
+    .stepper-value {
+      min-width: 44px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--line-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-catch-bar {
+      background: #0F294A;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .next-catch-bar.urgent {
+      background: #B91C1C;
+    }
+
+    .next-catch-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .next-catch-main {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-catch-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .leave-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .leave-status-row.now {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+    }
+
+    .leave-status-row.impossible {
+      background: #F3F4F6;
+      color: #9CA3AF;
+    }
+
+    .leave-status-row.later {
+      background: #EFF6FF;
+      color: #1E40AF;
+    }
+
+    .board-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .board-badge.now {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .board-badge.impossible {
+      background: #E5E7EB;
+      color: #6B7280;
+    }
+
+    .board-badge.later {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    .arrival-card-wrap.impossible-card {
+      opacity: 0.68;
+      background: #FAFAFA;
+    }
+
+    .expand-trains-btn {
+      width: 100%;
+      margin-top: 8px;
+      height: 36px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .expand-trains-btn:active {
+      background: #F3F4F6;
+    }
+
     .empty-arrival {
       font-size: 12.5px;
       color: var(--text-muted);
@@ -1785,12 +1963,27 @@
           </div>
         </div>
 
+        <div class="walk-stepper-bar">
+          <div class="walk-stepper-info">
+            <strong id="walkStepperLabel">역까지 이동 15분</strong>
+            <span class="walk-stepper-sub" id="walkBufferSub">여유 버퍼 1분 포함 출발 시각 계산</span>
+          </div>
+          <div class="stepper-controls">
+            <button type="button" class="stepper-btn" id="walkMinusBtn" aria-label="이동 시간 1분 감소">-</button>
+            <span class="stepper-value" id="walkStepperValue">15분</span>
+            <button type="button" class="stepper-btn" id="walkPlusBtn" aria-label="이동 시간 1분 증가">+</button>
+          </div>
+        </div>
+
+        <div class="next-catch-bar" id="nextCatchBar" style="display:none;" role="button" tabindex="0"></div>
+
         <div class="arrival-box">
           <div class="arrival-head">
             <span id="arrivalStationLabel">출발역 도착 예정 열차</span>
             <span class="arrival-updated" id="lastUpdatedText">방금 업데이트</span>
           </div>
           <div class="arrival-list" id="arrivalList"></div>
+          <button type="button" class="expand-trains-btn" id="expandTrainsBtn" style="display:none;"></button>
         </div>
       </section>
 
@@ -1885,6 +2078,24 @@
         <button type="button" class="dir-option" data-dir="down" id="dirDownBtn">하행</button>
       </div>
       <p class="hint-text" id="directionHint">출발·도착역 순서에 따라 방향이 자동으로 맞춰집니다.</p>
+    </div>
+
+    <div class="form-group">
+      <div class="btn-row" style="margin-top:0;">
+        <div>
+          <label class="form-label" for="routeWalkInput">역까지 이동 시간 (분)</label>
+          <input type="number" class="form-input" id="routeWalkInput" min="0" max="60" value="15">
+        </div>
+        <div>
+          <label class="form-label" for="routeBufferSelect">여유 버퍼</label>
+          <select class="form-select" id="routeBufferSelect">
+            <option value="0">0분</option>
+            <option value="1" selected>1분 (권장)</option>
+            <option value="2">2분</option>
+            <option value="3">3분</option>
+          </select>
+        </div>
+      </div>
     </div>
 
     <button type="button" class="primary-btn" id="saveRouteBtn">저장하기</button>
@@ -2187,7 +2398,9 @@
           line: '1호선',
           start: '오산',
           end: '용산',
-          direction: 'up'
+          direction: 'up',
+          walkMin: 15,
+          bufferMin: 1
         },
         {
           id: 'route-yongsan-osan-down',
@@ -2195,7 +2408,9 @@
           line: '1호선',
           start: '용산',
           end: '오산',
-          direction: 'down'
+          direction: 'down',
+          walkMin: 15,
+          bufferMin: 1
         },
         {
           id: 'route-osan-suwon-up',
@@ -2203,7 +2418,9 @@
           line: '1호선',
           start: '오산',
           end: '수원',
-          direction: 'up'
+          direction: 'up',
+          walkMin: 15,
+          bufferMin: 1
         }
       ];
 
@@ -2231,6 +2448,7 @@
         trainsByLine: {}, // { '1호선': [ ... ] }
         liveArrivals: null, // API 호출 성공 시 출발역 도착정보 배열
         selectedStationName: null,
+        showAllTrains: false,
         lastUpdatedAt: new Date(),
         countdown: 15,
         editingRouteId: null,
@@ -2298,7 +2516,12 @@
           try {
             const parsed = JSON.parse(savedRoutes);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              state.routes = parsed.filter(r => r && r.id && LINES[r.line]);
+              state.routes = parsed
+                .filter(r => r && r.id && LINES[r.line])
+                .map(r => Object.assign({}, r, {
+                  walkMin: typeof r.walkMin === 'number' && !Number.isNaN(r.walkMin) ? Math.max(0, Math.min(60, Math.round(r.walkMin))) : 15,
+                  bufferMin: typeof r.bufferMin === 'number' && !Number.isNaN(r.bufferMin) ? Math.max(0, Math.min(10, Math.round(r.bufferMin))) : 1
+                }));
             }
           } catch (e) { /* 무시 */ }
         }
@@ -2341,8 +2564,8 @@
         const meta = getLineMeta(lineName);
         const len = meta.stations.length;
         const trains = [];
-        const upCount = Math.max(4, Math.round(len / 4.2));
-        const downCount = Math.max(4, Math.round(len / 4.2));
+        const upCount = Math.max(6, Math.round(len / 2.6));
+        const downCount = Math.max(6, Math.round(len / 2.6));
 
         // 상행 열차 (인덱스 증가 방향: 0 -> len-1)
         for (let i = 0; i < upCount; i++) {
@@ -2565,8 +2788,8 @@
         const safeEnd = endIdx >= 0 ? endIdx : Math.min(meta.stations.length - 1, safeStart + 4);
         const isUp = route.direction === 'up';
 
-        // 접근 구간(출발역 이전 3역)을 포함해 표시
-        const approachCount = 3;
+        // 접근 구간(출발역 이전 최대 10역, 약 30~40분 전 열차까지 포함)
+        const approachCount = 10;
         const ordered = [];
 
         if (isUp) {
@@ -2632,6 +2855,55 @@
           return m > 0 ? `총 ${h}시간 ${m}분 남음` : `총 ${h}시간 남음`;
         }
         return `총 ${totalMin}분 남음`;
+      }
+
+      function getRouteWalkMin(route) {
+        return typeof route.walkMin === 'number' && !Number.isNaN(route.walkMin)
+          ? Math.max(0, Math.min(60, Math.round(route.walkMin)))
+          : 15;
+      }
+
+      function getRouteBufferMin(route) {
+        return typeof route.bufferMin === 'number' && !Number.isNaN(route.bufferMin)
+          ? Math.max(0, Math.min(10, Math.round(route.bufferMin)))
+          : 1;
+      }
+
+      function getLeaveByInfo(arrivalAtStartSec, route) {
+        const walkMin = getRouteWalkMin(route);
+        const bufferMin = getRouteBufferMin(route);
+        const walkSec = walkMin * 60;
+        const requiredLeadSec = (walkMin + bufferMin) * 60;
+        const leaveSec = arrivalAtStartSec - requiredLeadSec;
+        const leaveClock = formatClockHHMM(Math.max(0, leaveSec));
+
+        if (arrivalAtStartSec < walkSec) {
+          return {
+            status: 'impossible',
+            badge: '탑승 불가',
+            detail: `역까지 ${walkMin}분 소요 · 이번 열차 놓침`,
+            leaveClock,
+            leaveSec
+          };
+        }
+        if (arrivalAtStartSec <= (walkMin + 3) * 60) {
+          const slackMin = Math.max(0, Math.floor((arrivalAtStartSec - walkSec) / 60));
+          return {
+            status: 'now',
+            badge: '지금 출발!',
+            detail: slackMin === 0 ? `지금 바로 출발` : `${leaveClock} 출발 · ${slackMin}분 여유`,
+            leaveClock,
+            leaveSec
+          };
+        }
+        const leaveMin = Math.max(1, Math.round(leaveSec / 60));
+        return {
+          status: 'later',
+          badge: `${leaveMin}분 뒤 출발`,
+          detail: `${leaveClock} 출발 · ${leaveMin}분 뒤 출발`,
+          leaveClock,
+          leaveSec
+        };
       }
 
       function computeTrainEtaSec(train, targetGlobalIdx) {
@@ -2767,7 +3039,13 @@
           <span>${stopCount}개 역 이동</span>
         `;
 
-        document.getElementById('arrivalStationLabel').textContent = `${route.start}역 (${dirText}) 도착 예정`;
+        const walkMin = getRouteWalkMin(route);
+        const bufferMin = getRouteBufferMin(route);
+        document.getElementById('walkStepperLabel').textContent = `역까지 이동 ${walkMin}분`;
+        document.getElementById('walkBufferSub').textContent = `여유 버퍼 ${bufferMin}분 포함 출발 시각 계산`;
+        document.getElementById('walkStepperValue').textContent = `${walkMin}분`;
+
+        document.getElementById('arrivalStationLabel').textContent = `${route.start}역 (${dirText}) 접근 열차`;
         document.getElementById('lastUpdatedText').textContent = `${formatTimeHHMMSS(state.lastUpdatedAt)} 기준`;
         document.getElementById('legendLocalDot').style.background = seg.meta.color;
         const dirFlowEl = document.getElementById('trackDirFlow');
@@ -2783,54 +3061,60 @@
         }
 
         const listEl = document.getElementById('arrivalList');
+        const nextCatchEl = document.getElementById('nextCatchBar');
+        const expandBtn = document.getElementById('expandTrainsBtn');
 
-        // 실시간 API 응답에 출발역 도착정보가 있는 경우 우선 사용
-        if (state.activeDataSource === 'live' && Array.isArray(state.liveArrivals) && state.liveArrivals.length > 0) {
-          const filtered = state.liveArrivals
-            .filter(a => a.dir === route.direction)
-            .filter(a => state.filter === 'all' || (state.filter === 'express' ? a.isExpress : !a.isExpress))
-            .slice(0, 2);
+        // 전체 노선 열차 위치(realtimePosition 또는 데모)에서 최대 10역/40분 이내 접근 열차 8대까지 산출
+        const allUpcoming = getApproachingTrains(route, seg.startIdx)
+          .filter(item => item.stopsLeft <= 12 || item.etaSec <= 2400)
+          .slice(0, 8);
 
-          if (filtered.length > 0) {
-            listEl.innerHTML = filtered.map((a, idx) => {
-              const rideSec = estimateRideDurationSec(route, a.isExpress);
-              const totalToDestSec = (a.etaSec > 0 ? a.etaSec : 0) + rideSec;
-              const destClock = formatClockHHMM(totalToDestSec);
-              const totalRemainText = formatTotalRemainingText(totalToDestSec);
-
-              return `
-                <div class="arrival-card-wrap ${idx === 0 ? 'primary' : ''}">
-                  <div class="arrival-card-main">
-                    <div class="arrival-left">
-                      <span class="train-type-badge ${a.isExpress ? 'express' : 'local'}">${a.isExpress ? '급행' : '일반'}</span>
-                      <div class="arrival-info">
-                        <div class="arrival-dest">${escapeHtml(a.dest)}</div>
-                        <div class="arrival-pos">${escapeHtml(a.currentStation || '실시간 위치 조회됨')}</div>
-                      </div>
-                    </div>
-                    <div class="arrival-right">
-                      <div class="arrival-eta ${a.etaSec > 0 && a.etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(a.message)}</div>
-                      <div class="arrival-stops-left">${escapeHtml(a.trainNo)}열차</div>
-                    </div>
-                  </div>
-                  <div class="arrival-dest-bar">
-                    <span class="arrival-dest-bar-label">도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</span>
-                    <span class="arrival-dest-bar-time">${totalRemainText}</span>
-                  </div>
-                </div>
-              `;
-            }).join('');
-            return;
-          }
-        }
-
-        const upcoming = getApproachingTrains(route, seg.startIdx).slice(0, 2);
-        if (upcoming.length === 0) {
+        if (allUpcoming.length === 0) {
+          nextCatchEl.style.display = 'none';
+          expandBtn.style.display = 'none';
           listEl.innerHTML = `<div class="empty-arrival">현재 필터 조건에 맞는 접근 열차가 없습니다.</div>`;
           return;
         }
 
-        listEl.innerHTML = upcoming.map((item, idx) => {
+        // 다음 탑승 가능 열차 하이라이트 바
+        const catchable = allUpcoming.find(item => getLeaveByInfo(item.etaSec, route).status !== 'impossible');
+        if (catchable) {
+          const leaveInfo = getLeaveByInfo(catchable.etaSec, route);
+          const rideSec = estimateRideDurationSec(route, catchable.train.isExpress);
+          const destClock = formatClockHHMM(catchable.etaSec + rideSec);
+          const trainTypeText = catchable.train.isExpress ? '급행' : '일반';
+          const leavePhrase = leaveInfo.status === 'now'
+            ? '지금 출발!'
+            : `${leaveInfo.leaveClock} 출발 (${leaveInfo.badge})`;
+
+          nextCatchEl.className = `next-catch-bar ${leaveInfo.status === 'now' ? 'urgent' : ''}`;
+          nextCatchEl.style.display = 'flex';
+          nextCatchEl.setAttribute('data-train-id', catchable.train.id);
+          nextCatchEl.innerHTML = `
+            <div class="next-catch-kicker">
+              <span>지금 기준 다음 탑승 가능</span>
+              <span>역까지 ${walkMin}분 + 여유 ${bufferMin}분</span>
+            </div>
+            <div class="next-catch-main">[${trainTypeText}] ${escapeHtml(catchable.train.dest)} — ${escapeHtml(leavePhrase)}</div>
+            <div class="next-catch-sub">${escapeHtml(route.start)} ${formatClockHHMM(catchable.etaSec)} 도착 → 도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</div>
+          `;
+          nextCatchEl.onclick = () => openTrainDetail(catchable.train.id);
+        } else {
+          nextCatchEl.className = 'next-catch-bar';
+          nextCatchEl.style.display = 'flex';
+          nextCatchEl.removeAttribute('data-train-id');
+          nextCatchEl.innerHTML = `
+            <div class="next-catch-kicker"><span>지금 기준 다음 탑승 가능</span><span>역까지 ${walkMin}분</span></div>
+            <div class="next-catch-main">현재 조회된 열차는 모두 출발 시간이 지났습니다.</div>
+          `;
+          nextCatchEl.onclick = null;
+        }
+
+        // 기본 4대 표시, 버튼으로 최대 8대 펼치기
+        const visibleCount = state.showAllTrains ? allUpcoming.length : Math.min(4, allUpcoming.length);
+        const displayList = allUpcoming.slice(0, visibleCount);
+
+        listEl.innerHTML = displayList.map(item => {
           const { train, etaSec, stopsLeft } = item;
           const etaLabel = formatEta(etaSec, train.status);
           const posLabel = train.status === '도착'
@@ -2838,13 +3122,15 @@
             : (train.status === '진입' ? `${train.stationName}역 진입 중` : `${train.stationName}역 출발`);
           const stopsText = stopsLeft === 0 ? '이번 열차' : `${stopsLeft}역 전`;
 
+          const leaveInfo = getLeaveByInfo(etaSec, route);
           const rideSec = estimateRideDurationSec(route, train.isExpress);
           const totalToDestSec = etaSec + rideSec;
           const destClock = formatClockHHMM(totalToDestSec);
           const totalRemainText = formatTotalRemainingText(totalToDestSec);
+          const isPrimary = catchable && catchable.train.id === train.id;
 
           return `
-            <button type="button" class="arrival-card-wrap ${idx === 0 ? 'primary' : ''}" data-train-id="${escapeHtml(train.id)}">
+            <button type="button" class="arrival-card-wrap ${isPrimary ? 'primary' : ''} ${leaveInfo.status === 'impossible' ? 'impossible-card' : ''}" data-train-id="${escapeHtml(train.id)}">
               <div class="arrival-card-main">
                 <div class="arrival-left">
                   <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${train.isExpress ? '급행' : '일반'}</span>
@@ -2858,6 +3144,10 @@
                   <div class="arrival-stops-left">${escapeHtml(stopsText)}</div>
                 </div>
               </div>
+              <div class="leave-status-row ${leaveInfo.status}">
+                <span>${escapeHtml(leaveInfo.detail)}</span>
+                <span class="board-badge ${leaveInfo.status}">${escapeHtml(leaveInfo.badge)}</span>
+              </div>
               <div class="arrival-dest-bar">
                 <span class="arrival-dest-bar-label">도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</span>
                 <span class="arrival-dest-bar-time">${totalRemainText}</span>
@@ -2865,6 +3155,15 @@
             </button>
           `;
         }).join('');
+
+        if (allUpcoming.length > 4) {
+          expandBtn.style.display = 'block';
+          expandBtn.textContent = state.showAllTrains
+            ? '목록 접기'
+            : `접근 열차 더 보기 (총 ${allUpcoming.length}대)`;
+        } else {
+          expandBtn.style.display = 'none';
+        }
 
         listEl.querySelectorAll('[data-train-id]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3226,6 +3525,15 @@
               ${endEta === null ? '' : `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${formatTotalRemainingText(endEta)}</div>`}
             </div>
           </div>
+          ${startEta !== null ? (() => {
+            const li = getLeaveByInfo(startEta, route);
+            return `
+              <div class="leave-status-row ${li.status}" style="margin-bottom:12px;padding:10px 12px;">
+                <span>역까지 ${getRouteWalkMin(route)}분 기준: ${escapeHtml(li.detail)}</span>
+                <span class="board-badge ${li.status}">${escapeHtml(li.badge)}</span>
+              </div>
+            `;
+          })() : ''}
           <button type="button" class="primary-btn" data-close-sheet>닫기</button>
         `;
         document.querySelector('#detailSheetBody [data-close-sheet]').addEventListener('click', closeAllSheets);
@@ -3301,6 +3609,8 @@
           if (!r) return;
           document.getElementById('routeSheetTitle').textContent = '경로 수정';
           document.getElementById('routeNameInput').value = r.name;
+          document.getElementById('routeWalkInput').value = getRouteWalkMin(r);
+          document.getElementById('routeBufferSelect').value = String(getRouteBufferMin(r));
           state.formLine = r.line;
           state.formDir = r.direction;
           renderLinePicker();
@@ -3311,6 +3621,8 @@
         } else {
           document.getElementById('routeSheetTitle').textContent = '새 경로 추가';
           document.getElementById('routeNameInput').value = '';
+          document.getElementById('routeWalkInput').value = 15;
+          document.getElementById('routeBufferSelect').value = '1';
           const current = getCurrentRoute();
           state.formLine = current ? current.line : '1호선';
           state.formDir = 'up';
@@ -3336,6 +3648,10 @@
         const rawName = document.getElementById('routeNameInput').value.trim();
         const dirText = state.formDir === 'up' ? '상행' : '하행';
         const finalName = rawName || `${state.formLine} ${start} → ${end} (${dirText})`;
+        const rawWalk = Number(document.getElementById('routeWalkInput').value);
+        const walkMin = Number.isNaN(rawWalk) ? 15 : Math.max(0, Math.min(60, Math.round(rawWalk)));
+        const rawBuf = Number(document.getElementById('routeBufferSelect').value);
+        const bufferMin = Number.isNaN(rawBuf) ? 1 : Math.max(0, Math.min(10, Math.round(rawBuf)));
 
         if (state.editingRouteId) {
           const idx = state.routes.findIndex(r => r.id === state.editingRouteId);
@@ -3346,7 +3662,9 @@
               line: state.formLine,
               start,
               end,
-              direction: state.formDir
+              direction: state.formDir,
+              walkMin,
+              bufferMin
             };
             state.selectedRouteId = state.editingRouteId;
           }
@@ -3358,7 +3676,9 @@
             line: state.formLine,
             start,
             end,
-            direction: state.formDir
+            direction: state.formDir,
+            walkMin,
+            bufferMin
           };
           state.routes.push(newRoute);
           state.selectedRouteId = newRoute.id;
@@ -3470,6 +3790,7 @@
         if (!state.routes.some(r => r.id === id)) return;
         state.selectedRouteId = id;
         state.selectedStationName = null;
+        state.showAllTrains = false;
         state.liveArrivals = null;
         saveRoutes();
         renderAll();
@@ -3515,6 +3836,27 @@
         });
 
         document.getElementById('addRouteHeadBtn').addEventListener('click', () => openRouteSheet(null));
+        document.getElementById('walkMinusBtn').addEventListener('click', () => {
+          const cur = getCurrentRoute();
+          if (!cur) return;
+          cur.walkMin = Math.max(0, getRouteWalkMin(cur) - 1);
+          saveRoutes();
+          renderHeroSummary();
+        });
+
+        document.getElementById('walkPlusBtn').addEventListener('click', () => {
+          const cur = getCurrentRoute();
+          if (!cur) return;
+          cur.walkMin = Math.min(60, getRouteWalkMin(cur) + 1);
+          saveRoutes();
+          renderHeroSummary();
+        });
+
+        document.getElementById('expandTrainsBtn').addEventListener('click', () => {
+          state.showAllTrains = !state.showAllTrains;
+          renderHeroSummary();
+        });
+
         document.getElementById('editRouteBtn').addEventListener('click', () => {
           const cur = getCurrentRoute();
           if (cur) openRouteSheet(cur.id);
