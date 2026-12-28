@@ -263,6 +263,230 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
+    .app-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 9px;
+      padding: 3px;
+      background: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+      border-radius: 11px;
+    }
+
+    .app-tab-btn {
+      height: 32px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .app-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+    }
+
+    /* 버스 UI */
+    .bus-type-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .bus-attr-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+
+    .bus-attr-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #F3F4F6;
+      color: #374151;
+      border: 1px solid #E5E7EB;
+      white-space: nowrap;
+    }
+
+    .bus-attr-badge.lowfloor {
+      background: #ECFDF5;
+      color: #065F46;
+      border-color: #A7F3D0;
+    }
+
+    .bus-attr-badge.seats {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+    }
+
+    .bus-attr-badge.crowded-high {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+
+    .bus-attr-badge.crowded-mid {
+      background: #FFFBEB;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    .bus-timeline-wrap {
+      padding: 10px 14px 12px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .bus-stop-row {
+      display: grid;
+      grid-template-columns: 28px 24px 1fr auto;
+      align-items: center;
+      min-height: 48px;
+      padding: 4px 2px;
+      position: relative;
+    }
+
+    .bus-stop-row.is-boarding {
+      background: rgba(16, 185, 129, 0.08);
+      border-radius: 9px;
+    }
+
+    .bus-stop-seq {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bus-rail-cell {
+      position: relative;
+      height: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bus-rail-line {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #CBD5E1;
+    }
+
+    .bus-stop-dot {
+      position: relative;
+      z-index: 2;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #64748B;
+    }
+
+    .bus-stop-row.is-boarding .bus-stop-dot {
+      width: 14px;
+      height: 14px;
+      border-color: #059669;
+      background: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+
+    .bus-live-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #059669;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .bus-search-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 3px;
+      background: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+    }
+
+    .bus-search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .bus-results-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .bus-result-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bus-result-item:active {
+      background: #E5E7EB;
+    }
+
+    .bus-result-main {
+      min-width: 0;
+    }
+
+    .bus-result-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bus-result-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .spin {
       animation: spin 0.7s linear infinite;
     }
@@ -2014,6 +2238,16 @@
           <button type="button" class="lang-btn" data-lang="ru">RU</button>
         </div>
       </div>
+      <div class="app-mode-tabs" role="tablist" aria-label="교통수단 선택">
+        <button type="button" class="app-tab-btn active" id="tabSubwayBtn" data-app-tab="subway" role="tab" aria-selected="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><path d="M8 18l-2 3M16 18l2 3"/></svg>
+          <span id="tabSubwayLabel">지하철</span>
+        </button>
+        <button type="button" class="app-tab-btn" id="tabBusBtn" data-app-tab="bus" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 11h18"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>
+          <span id="tabBusLabel">버스</span>
+        </button>
+      </div>
     </header>
 
     <!-- API 전환/차단 fallback 배너 -->
@@ -2051,6 +2285,7 @@
       </div>
     </div>
 
+    <div id="subwayView">
     <!-- 저장된 출퇴근 경로 -->
     <section class="routes-section" aria-label="저장된 경로">
       <div class="section-head">
@@ -2134,6 +2369,64 @@
         <div id="trackContainer"></div>
       </section>
     </main>
+
+    </div><!-- /#subwayView -->
+
+    <!-- 경기도 버스 뷰 -->
+    <div id="busView" style="display:none;">
+      <section class="routes-section" aria-label="저장된 버스 즐겨찾기">
+        <div class="section-head">
+          <span class="section-label" id="busCountLabel">저장된 버스</span>
+          <button type="button" class="text-btn" id="addBusHeadBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="addBusHeadText">버스 추가</span>
+          </button>
+        </div>
+        <div class="routes-scroll" id="busFavScroll"></div>
+      </section>
+
+      <main class="main-stack">
+        <section class="card hero-card" id="busHeroCard" style="border-top-color:#059669;">
+          <div class="hero-top">
+            <div class="hero-title-group">
+              <h1 class="hero-route-name" id="activeBusName">-</h1>
+              <div class="hero-meta-row" id="activeBusMeta"></div>
+            </div>
+            <div class="hero-route-actions">
+              <button type="button" class="mini-action-btn danger" id="deleteBusBtn">삭제</button>
+            </div>
+          </div>
+
+          <div class="walk-stepper-bar">
+            <div class="walk-stepper-info">
+              <strong id="busWalkLabel">정류장까지 이동 8분</strong>
+              <span class="walk-stepper-sub" id="busWalkBufferSub">여유 버퍼 1분 포함 출발 시각 계산</span>
+            </div>
+            <div class="stepper-controls">
+              <button type="button" class="stepper-btn" id="busWalkMinusBtn" aria-label="이동 시간 1분 감소">-</button>
+              <span class="stepper-value" id="busWalkValue" style="color:#059669;">8분</span>
+              <button type="button" class="stepper-btn" id="busWalkPlusBtn" aria-label="이동 시간 1분 증가">+</button>
+            </div>
+          </div>
+
+          <div class="arrival-box">
+            <div class="arrival-head">
+              <span id="busArrivalHeadLabel">도착 예정 버스</span>
+              <span class="arrival-updated" id="busLastUpdatedText">-</span>
+            </div>
+            <div class="arrival-list" id="busArrivalList"></div>
+          </div>
+        </section>
+
+        <section class="card track-card">
+          <div class="track-toolbar" style="padding-bottom:10px;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--text-primary);" id="busTimelineTitle">실시간 노선 정류장</span>
+            <button type="button" class="mini-action-btn" id="toggleBusTimelineBtn">펼치기</button>
+          </div>
+          <div id="busTimelineBody" style="display:none;"></div>
+        </section>
+      </main>
+    </div>
 
     <div class="footer-note" id="footerNote">
       데모 모드는 실제 운행 패턴을 기반으로 한 시뮬레이션입니다.<br>
@@ -2304,6 +2597,54 @@
       </button>
     </div>
     <div id="detailSheetBody"></div>
+  </section>
+
+  <!-- 버스 정류장/노선 추가 모달 시트 -->
+  <section class="sheet" id="busAddSheet" role="dialog" aria-modal="true" aria-labelledby="busAddSheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="busAddSheetTitle">버스 추가</h2>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="bus-search-tabs">
+      <button type="button" class="seg-btn active" id="busSearchTabRoute" data-bus-search-tab="route">버스 번호 검색</button>
+      <button type="button" class="seg-btn" id="busSearchTabStop" data-bus-search-tab="stop">지역·정류장 검색</button>
+    </div>
+
+    <div id="busSearchRoutePane">
+      <div class="bus-search-row">
+        <input type="text" class="form-input" id="busRouteQueryInput" placeholder="예: 5300, 1311, 7, 116-3">
+        <button type="button" class="primary-btn" style="width:84px;height:44px;font-size:13px;" id="busRouteSearchBtn">검색</button>
+      </div>
+      <div class="hint-text" id="busRouteSearchHint" style="margin-top:0;">버스 번호를 검색한 뒤 노선과 탑승 정류장을 선택하세요.</div>
+      <div class="bus-results-list" id="busRouteResults"></div>
+    </div>
+
+    <div id="busSearchStopPane" style="display:none;">
+      <div class="bus-search-row">
+        <select class="form-select" id="busCitySelect" style="flex:0 0 112px;">
+          <option value="오산시">오산시</option>
+          <option value="의왕시">의왕시</option>
+          <option value="수원시">수원시</option>
+          <option value="화성시">화성시</option>
+          <option value="용인시">용인시</option>
+          <option value="평택시">평택시</option>
+          <option value="군포시">군포시</option>
+          <option value="안양시">안양시</option>
+          <option value="성남시">성남시</option>
+        </select>
+        <input type="text" class="form-input" id="busStopQueryInput" placeholder="정류장 이름">
+      </div>
+      <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+        <button type="button" class="primary-btn" style="height:40px;font-size:13px;" id="busStopSearchBtn">정류장 검색</button>
+        <button type="button" class="secondary-btn" style="height:40px;font-size:12.5px;" id="busGpsSortBtn">가까운 순(GPS)</button>
+      </div>
+      <div class="hint-text" id="busStopSearchHint" style="margin-top:0;">정류장을 선택하면 현재 도착 예정 버스 목록에서 바로 추가할 수 있습니다.</div>
+      <div class="bus-results-list" id="busStopResults"></div>
+    </div>
   </section>
 
   <!-- 홈 화면에 추가 안내 시트 -->
@@ -2639,6 +2980,42 @@
           transferLeg2: (type, dest) => `2구간 [${type}] ${dest}`,
           transferFinalEta: (end, clock) => `도착역(${end}) 약 ${clock} 도착`,
           transferVsDirect: directClock => `직통 예상 ${directClock}`,
+          tabSubway: '지하철',
+          tabBus: '버스',
+          busCountLabel: n => `저장된 버스 ${n}개`,
+          busAdd: '버스 추가',
+          busNewChip: '새 버스',
+          busWalkLabel: w => `정류장까지 이동 ${w}분`,
+          busArrivalHead: '도착 예정 버스',
+          busTimelineTitle: '실시간 노선 정류장',
+          busExpand: '펼치기',
+          busCollapse: '접기',
+          busLowFloor: '저상',
+          busSeats: n => `빈자리 ${n}석`,
+          busCrowdedMap: { '1': '여유', '2': '보통', '3': '혼잡', '4': '매우혼잡' },
+          busStopsAway: n => `${n}정거장 전`,
+          busNoArrival: '현재 운행 중인 도착 정보가 없습니다.',
+          busAddTitle: '버스 정류장·노선 추가',
+          busTabRoute: '버스 번호 검색',
+          busTabStop: '지역·정류장 검색',
+          busRoutePlaceholder: '예: 5300, 1311, 7, 116-3',
+          busStopPlaceholder: '정류장 이름',
+          busSearchBtn: '검색',
+          busStopSearchBtn: '정류장 검색',
+          busGpsBtn: '가까운 순(GPS)',
+          busRouteHint: '버스 번호를 검색한 뒤 노선과 탑승 정류장을 선택하세요.',
+          busStopHint: '정류장을 선택하면 도착 예정 버스 목록에서 바로 추가할 수 있습니다.',
+          busLoading: '불러오는 중...',
+          busNoResults: '검색 결과가 없습니다.',
+          busApiFallback: '실시간 버스 API 응답이 없어 데모 데이터로 표시합니다.',
+          busSavedToast: '버스를 즐겨찾기에 추가했습니다.',
+          busDeletedToast: '버스 즐겨찾기를 삭제했습니다.',
+          busMinFavToast: '최소 1개의 버스는 유지해 주세요.',
+          busGpsFailToast: '위치 정보를 가져오지 못했습니다.',
+          busPosHere: '현 위치',
+          busFirstArr: '첫 번째 버스',
+          busSecondArr: '두 번째 버스',
+          busUpdatedLive: '실시간 버스 정보를 업데이트했습니다.',
           resetBtnText: '초기화'
         },
         en: {
@@ -2781,6 +3158,42 @@
           transferLeg2: (type, dest) => `Leg 2 [${type}] ${dest}`,
           transferFinalEta: (end, clock) => `Arrives ${end} ~${clock}`,
           transferVsDirect: directClock => `Direct ~${directClock}`,
+          tabSubway: 'Subway',
+          tabBus: 'Bus',
+          busCountLabel: n => `Saved Buses (${n})`,
+          busAdd: 'Add Bus',
+          busNewChip: 'Add Bus',
+          busWalkLabel: w => `Walk to stop ${w} min`,
+          busArrivalHead: 'Approaching Buses',
+          busTimelineTitle: 'Live Route Stops',
+          busExpand: 'Expand',
+          busCollapse: 'Hide',
+          busLowFloor: 'Low-floor',
+          busSeats: n => `${n} seats`,
+          busCrowdedMap: { '1': 'Low', '2': 'Normal', '3': 'Crowded', '4': 'Full' },
+          busStopsAway: n => `${n} stops away`,
+          busNoArrival: 'No approaching bus data right now.',
+          busAddTitle: 'Add Bus Route / Stop',
+          busTabRoute: 'By Bus Number',
+          busTabStop: 'By City / Stop',
+          busRoutePlaceholder: 'e.g., 5300, 1311, 7, 116-3',
+          busStopPlaceholder: 'Stop name keyword',
+          busSearchBtn: 'Search',
+          busStopSearchBtn: 'Find Stops',
+          busGpsBtn: 'Nearby (GPS)',
+          busRouteHint: 'Search a bus number, select route, then pick boarding stop.',
+          busStopHint: 'Pick a stop to see incoming routes and pin one.',
+          busLoading: 'Loading...',
+          busNoResults: 'No matching results found.',
+          busApiFallback: 'Live bus API unavailable. Showing demo sample data.',
+          busSavedToast: 'Added bus to favorites.',
+          busDeletedToast: 'Removed bus favorite.',
+          busMinFavToast: 'Keep at least one bus favorite.',
+          busGpsFailToast: 'Unable to retrieve GPS location.',
+          busPosHere: 'Live',
+          busFirstArr: 'Next bus',
+          busSecondArr: 'Following bus',
+          busUpdatedLive: 'Updated live bus arrivals.',
           resetBtnText: 'Reset'
         },
         ru: {
@@ -2923,6 +3336,42 @@
           transferLeg2: (type, dest) => `Этап 2 [${type}] ${dest}`,
           transferFinalEta: (end, clock) => `Прибытие (${end}) ~${clock}`,
           transferVsDirect: directClock => `Прямой ~${directClock}`,
+          tabSubway: 'Метро',
+          tabBus: 'Автобус',
+          busCountLabel: n => `Автобусы (${n})`,
+          busAdd: 'Добавить',
+          busNewChip: 'Новый',
+          busWalkLabel: w => `До остановки ${w} мин`,
+          busArrivalHead: 'Прибывающие автобусы',
+          busTimelineTitle: 'Остановки маршрута',
+          busExpand: 'Показать',
+          busCollapse: 'Скрыть',
+          busLowFloor: 'Низкопол.',
+          busSeats: n => `${n} мест`,
+          busCrowdedMap: { '1': 'Свободно', '2': 'Средне', '3': 'Плотно', '4': 'Полный' },
+          busStopsAway: n => `${n} ост. до вас`,
+          busNoArrival: 'Нет данных о ближайших автобусах.',
+          busAddTitle: 'Добавить автобус / остановку',
+          busTabRoute: 'По номеру',
+          busTabStop: 'По городу / ост.',
+          busRoutePlaceholder: 'напр.: 5300, 1311, 7, 116-3',
+          busStopPlaceholder: 'Название остановки',
+          busSearchBtn: 'Поиск',
+          busStopSearchBtn: 'Найти',
+          busGpsBtn: 'Рядом (GPS)',
+          busRouteHint: 'Введите номер маршрута и выберите остановку посадки.',
+          busStopHint: 'Выберите остановку, чтобы добавить нужный маршрут.',
+          busLoading: 'Загрузка...',
+          busNoResults: 'Ничего не найдено.',
+          busApiFallback: 'Онлайн API автобусов недоступно. Показано демо.',
+          busSavedToast: 'Автобус добавлен в избранное.',
+          busDeletedToast: 'Автобус удален.',
+          busMinFavToast: 'Оставьте хотя бы 1 автобус.',
+          busGpsFailToast: 'Не удалось получить GPS.',
+          busPosHere: 'Здесь',
+          busFirstArr: 'Ближайший',
+          busSecondArr: 'Следующий',
+          busUpdatedLive: 'Данные по автобусам обновлены.',
           resetBtnText: 'Сбросить'
         }
       };
@@ -2982,6 +3431,22 @@
         document.documentElement.lang = lang;
         document.title = tr('pageTitle');
         document.getElementById('brandTitleText').textContent = tr('appTitle');
+        document.getElementById('tabSubwayLabel').textContent = tr('tabSubway');
+        document.getElementById('tabBusLabel').textContent = tr('tabBus');
+        document.getElementById('addBusHeadText').textContent = tr('busAdd');
+        document.getElementById('deleteBusBtn').textContent = tr('delete');
+        document.getElementById('busArrivalHeadLabel').textContent = tr('busArrivalHead');
+        document.getElementById('busTimelineTitle').textContent = tr('busTimelineTitle');
+        document.getElementById('busAddSheetTitle').textContent = tr('busAddTitle');
+        document.getElementById('busSearchTabRoute').textContent = tr('busTabRoute');
+        document.getElementById('busSearchTabStop').textContent = tr('busTabStop');
+        document.getElementById('busRouteQueryInput').placeholder = tr('busRoutePlaceholder');
+        document.getElementById('busStopQueryInput').placeholder = tr('busStopPlaceholder');
+        document.getElementById('busRouteSearchBtn').textContent = tr('busSearchBtn');
+        document.getElementById('busStopSearchBtn').textContent = tr('busStopSearchBtn');
+        document.getElementById('busGpsSortBtn').textContent = tr('busGpsBtn');
+        document.getElementById('busRouteSearchHint').textContent = tr('busRouteHint');
+        document.getElementById('busStopSearchHint').textContent = tr('busStopHint');
         document.getElementById('pwaTipTitle').textContent = tr('pwaTitle');
         document.getElementById('pwaTipDesc').textContent = tr('pwaDesc');
         document.getElementById('openPwaGuideBtn').textContent = tr('pwaBtn');
@@ -4829,6 +5294,18 @@
       async function refreshNow(showFeedback) {
         const icon = document.getElementById('manualRefreshIcon');
         icon.classList.add('spin');
+        if (busState.activeTab === 'bus') {
+          if (state.settings.mode === 'live') {
+            await refreshBusLive(showFeedback);
+          } else {
+            seedDemoBusData(getSelectedBus());
+            renderBusAll();
+            if (showFeedback) showToast(tr('toastUpdatedDemo'));
+          }
+          if (state.settings.refreshSec > 0) state.countdown = state.settings.refreshSec;
+          setTimeout(() => icon.classList.remove('spin'), 450);
+          return;
+        }
 
         const route = getCurrentRoute();
         if (state.settings.mode === 'live' && route) {
@@ -4903,6 +5380,7 @@
             saveSettings();
             applyStaticTranslations();
             renderAll();
+            if (busState.activeTab === 'bus') renderBusAll();
           });
         });
 
@@ -5117,13 +5595,614 @@
         });
       }
 
+      /* ---------------- 경기도 버스 (Cloudflare Worker 프록시 + 데모) ---------------- */
+      const BUS_STORAGE_KEY = 'gg_bus_favorites_v1';
+      const BUS_TAB_KEY = 'app_active_tab_v1';
+
+      const DEFAULT_BUS_FAVORITES = [
+        {
+          id: 'bus-demo-osan-5300',
+          routeId: '234000884',
+          routeName: '5300',
+          routeTypeName: '직행좌석',
+          stationId: '223000112',
+          stationName: '오산역환승센터 (데모)',
+          walkMin: 10,
+          bufferMin: 1
+        },
+        {
+          id: 'bus-demo-uiwang-1-1',
+          routeId: '219000012',
+          routeName: '1-1',
+          routeTypeName: '일반시내',
+          stationId: '226000084',
+          stationName: '의왕시청 (데모)',
+          walkMin: 8,
+          bufferMin: 1
+        }
+      ];
+
+      const busState = {
+        activeTab: 'subway',
+        favorites: [],
+        selectedId: null,
+        arrivals: [],
+        routeStations: [],
+        busLocations: [],
+        timelineOpen: false,
+        lastUpdatedAt: new Date(),
+        dataSource: 'demo',
+        cityStationsCache: {},
+        userPos: null
+      };
+
+      function normalizeBusArray(x) {
+        return Array.isArray(x) ? x : (x ? [x] : []);
+      }
+
+      function getBusTypeColor(typeName) {
+        const t = String(typeName || '');
+        if (t.includes('직행') || t.includes('광역') || t.includes('급행') || t.includes('M')) return '#DC2626';
+        if (t.includes('마을')) return '#D97706';
+        return '#059669';
+      }
+
+      function loadBusState() {
+        const savedTab = safeGetStorage(BUS_TAB_KEY);
+        if (savedTab === 'bus' || savedTab === 'subway') {
+          busState.activeTab = savedTab;
+        }
+        const raw = safeGetStorage(BUS_STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              busState.favorites = parsed;
+            }
+          } catch (e) { /* 무시 */ }
+        }
+        if (busState.favorites.length === 0) {
+          busState.favorites = DEFAULT_BUS_FAVORITES.map(f => Object.assign({}, f));
+        }
+        busState.selectedId = busState.favorites[0].id;
+      }
+
+      function saveBusFavorites() {
+        safeSetStorage(BUS_STORAGE_KEY, JSON.stringify(busState.favorites));
+      }
+
+      function getSelectedBus() {
+        return busState.favorites.find(f => f.id === busState.selectedId) || busState.favorites[0] || null;
+      }
+
+      function getBusWalkMin(fav) {
+        return typeof fav.walkMin === 'number' && !Number.isNaN(fav.walkMin)
+          ? Math.max(0, Math.min(60, Math.round(fav.walkMin)))
+          : 8;
+      }
+
+      function getBusBufferMin(fav) {
+        return typeof fav.bufferMin === 'number' && !Number.isNaN(fav.bufferMin)
+          ? Math.max(0, Math.min(10, Math.round(fav.bufferMin)))
+          : 1;
+      }
+
+      function setActiveAppTab(tab) {
+        busState.activeTab = tab === 'bus' ? 'bus' : 'subway';
+        safeSetStorage(BUS_TAB_KEY, busState.activeTab);
+        document.getElementById('subwayView').style.display = busState.activeTab === 'subway' ? 'block' : 'none';
+        document.getElementById('busView').style.display = busState.activeTab === 'bus' ? 'block' : 'none';
+        document.getElementById('tabSubwayBtn').classList.toggle('active', busState.activeTab === 'subway');
+        document.getElementById('tabBusBtn').classList.toggle('active', busState.activeTab === 'bus');
+        document.getElementById('tabSubwayBtn').setAttribute('aria-selected', String(busState.activeTab === 'subway'));
+        document.getElementById('tabBusBtn').setAttribute('aria-selected', String(busState.activeTab === 'bus'));
+        if (busState.activeTab === 'bus') {
+          renderBusAll();
+          if (state.settings.mode === 'live') {
+            refreshBusLive(false);
+          } else {
+            seedDemoBusData(getSelectedBus());
+            renderBusAll();
+          }
+        } else {
+          renderAll();
+        }
+      }
+
+      async function proxyGetJson(params) {
+        const qs = new URLSearchParams(params).toString();
+        const url = `${PROXY_BASE_URL}?${qs}`;
+        const controller = new AbortController();
+        const tId = setTimeout(() => controller.abort(), 7000);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(tId);
+          if (!res.ok) throw new Error(`HTTP_${res.status}`);
+          return await res.json();
+        } catch (err) {
+          clearTimeout(tId);
+          throw err;
+        }
+      }
+
+      function seedDemoBusData(fav) {
+        if (!fav) return;
+        const isDirect = String(fav.routeTypeName || '').includes('직행');
+        busState.arrivals = [{
+          routeId: fav.routeId,
+          routeName: fav.routeName,
+          predictTime1: 6,
+          predictTimeSec1: 350,
+          locationNo1: 3,
+          stationNm1: fav.stationName.includes('오산') ? '오산시청·운암지구' : '오전동주민센터',
+          lowPlate1: isDirect ? 0 : 1,
+          remainSeatCnt1: isDirect ? 14 : -1,
+          crowded1: 1,
+          predictTime2: 18,
+          predictTimeSec2: 1090,
+          locationNo2: 8,
+          stationNm2: fav.stationName.includes('오산') ? '세마역' : '고천사거리',
+          lowPlate2: 1,
+          remainSeatCnt2: isDirect ? 26 : -1,
+          crowded2: 2
+        }];
+        busState.routeStations = [
+          { stationId: 'd1', stationName: fav.stationName.includes('오산') ? '오산대역' : '의왕고교', stationSeq: 1 },
+          { stationId: 'd2', stationName: fav.stationName.includes('오산') ? '세마역' : '고천사거리', stationSeq: 2 },
+          { stationId: 'd3', stationName: fav.stationName.includes('오산') ? '오산시청·운암지구' : '오전동주민센터', stationSeq: 3 },
+          { stationId: 'd4', stationName: fav.stationName.includes('오산') ? '운암주공2단지' : '의왕보건소', stationSeq: 4 },
+          { stationId: fav.stationId, stationName: fav.stationName.replace(' (데모)', ''), stationSeq: 5 },
+          { stationId: 'd6', stationName: fav.stationName.includes('오산') ? '갈곶동' : '인덕원역', stationSeq: 6 }
+        ];
+        busState.busLocations = [
+          { stationId: 'd3', plateNo: '경기77아1234', remainSeatCnt: isDirect ? 14 : -1 },
+          { stationId: 'd2', plateNo: '경기77아5678', remainSeatCnt: isDirect ? 26 : -1 }
+        ];
+        busState.dataSource = 'demo';
+        busState.lastUpdatedAt = new Date();
+      }
+
+      async function refreshBusLive(showFeedback) {
+        const fav = getSelectedBus();
+        if (!fav) return;
+        try {
+          const [arrJson, stJson, locJson] = await Promise.all([
+            proxyGetJson({ endpoint: 'busArrival', stationId: fav.stationId }),
+            proxyGetJson({ endpoint: 'busRouteStation', routeId: fav.routeId }),
+            proxyGetJson({ endpoint: 'busLocation', routeId: fav.routeId })
+          ]);
+          const arrList = normalizeBusArray(arrJson && arrJson.response && arrJson.response.msgBody && arrJson.response.msgBody.busArrivalList);
+          const matched = arrList.filter(a => String(a.routeId) === String(fav.routeId));
+          busState.arrivals = matched.length > 0 ? matched : arrList.slice(0, 1);
+          busState.routeStations = normalizeBusArray(stJson && stJson.response && stJson.response.msgBody && stJson.response.msgBody.busRouteStationList);
+          busState.busLocations = normalizeBusArray(locJson && locJson.response && locJson.response.msgBody && locJson.response.msgBody.busLocationList);
+          busState.dataSource = 'live';
+          busState.lastUpdatedAt = new Date();
+          state.activeDataSource = 'live';
+          state.fallbackNotice = '';
+          if (showFeedback) showToast(tr('busUpdatedLive'));
+        } catch (err) {
+          seedDemoBusData(fav);
+          state.activeDataSource = 'demo';
+          if (showFeedback) showToast(tr('busApiFallback'));
+        }
+        renderHeader();
+        renderBusAll();
+      }
+
+      function renderBusFavorites() {
+        const scroll = document.getElementById('busFavScroll');
+        document.getElementById('busCountLabel').textContent = tr('busCountLabel')(busState.favorites.length);
+        scroll.innerHTML = busState.favorites.map(fav => {
+          const sel = fav.id === busState.selectedId;
+          const color = getBusTypeColor(fav.routeTypeName);
+          return `
+            <button type="button" class="route-chip ${sel ? 'selected' : ''}" data-bus-fav-id="${escapeHtml(fav.id)}" style="--chip-color:${color};">
+              <div class="route-chip-meta">
+                <span class="bus-type-pill" style="background:${color};">${escapeHtml(fav.routeName)}</span>
+                <span class="dir-label">${escapeHtml(fav.routeTypeName || '버스')}</span>
+              </div>
+              <div class="route-chip-name">${escapeHtml(fav.stationName)}</div>
+              <div class="route-chip-sub">${escapeHtml(tr('busWalkLabel')(getBusWalkMin(fav)))}</div>
+            </button>
+          `;
+        }).join('') + `
+          <button type="button" class="route-add-chip" id="busAddChipBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>${escapeHtml(tr('busNewChip'))}</span>
+          </button>
+        `;
+
+        scroll.querySelectorAll('[data-bus-fav-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            busState.selectedId = btn.getAttribute('data-bus-fav-id');
+            if (state.settings.mode === 'live') {
+              refreshBusLive(false);
+            } else {
+              seedDemoBusData(getSelectedBus());
+              renderBusAll();
+            }
+          });
+        });
+        const addChip = document.getElementById('busAddChipBtn');
+        if (addChip) addChip.addEventListener('click', () => openSheet('busAddSheet'));
+      }
+
+      function renderBusHero() {
+        const fav = getSelectedBus();
+        if (!fav) return;
+        const color = getBusTypeColor(fav.routeTypeName);
+        const walkMin = getBusWalkMin(fav);
+        const bufMin = getBusBufferMin(fav);
+
+        document.getElementById('busHeroCard').style.borderTopColor = color;
+        document.getElementById('activeBusName').textContent = `${fav.routeName} · ${fav.stationName}`;
+        document.getElementById('activeBusMeta').innerHTML = `
+          <span class="bus-type-pill" style="background:${color};">${escapeHtml(fav.routeTypeName || '경기버스')}</span>
+          <span>ID ${escapeHtml(fav.stationId)}</span>
+        `;
+        document.getElementById('busWalkLabel').textContent = tr('busWalkLabel')(walkMin);
+        document.getElementById('busWalkBufferSub').textContent = tr('walkBufferSub')(bufMin);
+        document.getElementById('busWalkValue').textContent = `${walkMin}${tr('minUnit')}`;
+        document.getElementById('busLastUpdatedText').textContent = tr('updatedAt')(formatTimeHHMMSS(busState.lastUpdatedAt));
+
+        const listEl = document.getElementById('busArrivalList');
+        const arr = busState.arrivals[0];
+        if (!arr) {
+          listEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoArrival'))}</div>`;
+          return;
+        }
+
+        const items = [];
+        const p1Sec = Number(arr.predictTimeSec1) || (Number(arr.predictTime1) || 0) * 60;
+        if (p1Sec > 0 || Number(arr.predictTime1) > 0) {
+          items.push({
+            label: tr('busFirstArr'),
+            etaSec: p1Sec,
+            stops: arr.locationNo1,
+            stationNm: arr.stationNm1 || '',
+            lowPlate: arr.lowPlate1 === 1 || arr.lowPlate1 === '1' || arr.lowPlate1 === 'Y',
+            seats: arr.remainSeatCnt1,
+            crowded: String(arr.crowded1 || '')
+          });
+        }
+        const p2Sec = Number(arr.predictTimeSec2) || (Number(arr.predictTime2) || 0) * 60;
+        if (p2Sec > 0 || Number(arr.predictTime2) > 0) {
+          items.push({
+            label: tr('busSecondArr'),
+            etaSec: p2Sec,
+            stops: arr.locationNo2,
+            stationNm: arr.stationNm2 || '',
+            lowPlate: arr.lowPlate2 === 1 || arr.lowPlate2 === '1' || arr.lowPlate2 === 'Y',
+            seats: arr.remainSeatCnt2,
+            crowded: String(arr.crowded2 || '')
+          });
+        }
+
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoArrival'))}</div>`;
+          return;
+        }
+
+        const fakeRoute = { walkMin, bufferMin };
+        listEl.innerHTML = items.map((it, idx) => {
+          const leaveInfo = getLeaveByInfo(it.etaSec, fakeRoute);
+          const seatNum = Number(it.seats);
+          const crowdText = tr('busCrowdedMap')[it.crowded] || '';
+          const crowdClass = it.crowded === '3' || it.crowded === '4' ? 'crowded-high' : (it.crowded === '2' ? 'crowded-mid' : '');
+          return `
+            <div class="arrival-card-wrap ${idx === 0 ? 'primary' : ''} ${leaveInfo.status === 'impossible' ? 'impossible-card' : ''}">
+              <div class="arrival-card-main">
+                <div class="arrival-left">
+                  <span class="bus-type-pill" style="background:${color};">${escapeHtml(fav.routeName)}</span>
+                  <div class="arrival-info">
+                    <div class="arrival-dest">${escapeHtml(it.label)} · ${escapeHtml(it.stationNm || '-')}</div>
+                    <div class="bus-attr-badges">
+                      ${it.lowPlate ? `<span class="bus-attr-badge lowfloor">${escapeHtml(tr('busLowFloor'))}</span>` : ''}
+                      ${!Number.isNaN(seatNum) && seatNum >= 0 ? `<span class="bus-attr-badge seats">${escapeHtml(tr('busSeats')(seatNum))}</span>` : ''}
+                      ${crowdText ? `<span class="bus-attr-badge ${crowdClass}">${escapeHtml(crowdText)}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="arrival-right">
+                  <div class="arrival-eta ${it.etaSec <= 120 ? 'imminent' : ''}" style="color:${it.etaSec <= 120 ? 'var(--express-color)' : color};">${escapeHtml(formatEta(it.etaSec, '운행'))}</div>
+                  <div class="arrival-stops-left">${escapeHtml(it.stops ? tr('busStopsAway')(it.stops) : '')}</div>
+                </div>
+              </div>
+              <div class="leave-status-row ${leaveInfo.status}">
+                <span>${escapeHtml(leaveInfo.detail)}</span>
+                <span class="board-badge ${leaveInfo.status}">${escapeHtml(leaveInfo.badge)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBusTimeline() {
+        const fav = getSelectedBus();
+        const body = document.getElementById('busTimelineBody');
+        const toggleBtn = document.getElementById('toggleBusTimelineBtn');
+        toggleBtn.textContent = busState.timelineOpen ? tr('busCollapse') : tr('busExpand');
+        body.style.display = busState.timelineOpen ? 'block' : 'none';
+        if (!busState.timelineOpen || !fav) return;
+
+        const stations = busState.routeStations || [];
+        if (stations.length === 0) {
+          body.innerHTML = `<div class="empty-arrival" style="padding:14px;">${escapeHtml(tr('busNoResults'))}</div>`;
+          return;
+        }
+        const liveSet = new Map();
+        (busState.busLocations || []).forEach(b => liveSet.set(String(b.stationId), b));
+
+        body.innerHTML = `<div class="bus-timeline-wrap">${stations.map((st, idx) => {
+          const isBoarding = String(st.stationId) === String(fav.stationId);
+          const busHere = liveSet.get(String(st.stationId));
+          return `
+            <div class="bus-stop-row ${isBoarding ? 'is-boarding' : ''}">
+              <div class="bus-stop-seq">${escapeHtml(st.stationSeq || idx + 1)}</div>
+              <div class="bus-rail-cell">
+                <span class="bus-rail-line"></span>
+                <span class="bus-stop-dot"></span>
+              </div>
+              <div style="padding-left:6px;min-width:0;">
+                <div style="font-size:13px;font-weight:${isBoarding ? '800' : '600'};color:${isBoarding ? '#065F46' : 'var(--text-primary)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${escapeHtml(st.stationName)}
+                </div>
+              </div>
+              <div style="padding-left:6px;">
+                ${busHere ? `<span class="bus-live-tag">${escapeHtml(tr('busPosHere'))}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      }
+
+      function renderBusAll() {
+        renderBusFavorites();
+        renderBusHero();
+        renderBusTimeline();
+      }
+
+      async function handleBusRouteSearch() {
+        const kw = document.getElementById('busRouteQueryInput').value.trim();
+        const resEl = document.getElementById('busRouteResults');
+        if (!kw) return;
+        resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busLoading'))}</div>`;
+        try {
+          const data = await proxyGetJson({ endpoint: 'busRouteList', keyword: kw });
+          const routes = normalizeBusArray(data && data.response && data.response.msgBody && data.response.msgBody.busRouteList);
+          if (routes.length === 0) {
+            resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoResults'))}</div>`;
+            return;
+          }
+          resEl.innerHTML = routes.slice(0, 20).map(r => `
+            <button type="button" class="bus-result-item" data-pick-route='${escapeHtml(JSON.stringify({ routeId: String(r.routeId), routeName: String(r.routeName), routeTypeName: String(r.routeTypeName || '경기버스') }))}'>
+              <div class="bus-result-main">
+                <div class="bus-result-title">${escapeHtml(r.routeName)} (${escapeHtml(r.routeTypeName || '')})</div>
+                <div class="bus-result-sub">${escapeHtml(r.regionName || '')}</div>
+              </div>
+              <span class="bus-type-pill" style="background:${getBusTypeColor(r.routeTypeName)};">선택</span>
+            </button>
+          `).join('');
+          resEl.querySelectorAll('[data-pick-route]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const info = JSON.parse(btn.getAttribute('data-pick-route'));
+              resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busLoading'))}</div>`;
+              try {
+                const stData = await proxyGetJson({ endpoint: 'busRouteStation', routeId: info.routeId });
+                const stops = normalizeBusArray(stData && stData.response && stData.response.msgBody && stData.response.msgBody.busRouteStationList);
+                if (stops.length === 0) {
+                  resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoResults'))}</div>`;
+                  return;
+                }
+                resEl.innerHTML = stops.map(st => `
+                  <button type="button" class="bus-result-item" data-save-stop='${escapeHtml(JSON.stringify({ ...info, stationId: String(st.stationId), stationName: String(st.stationName) }))}'>
+                    <div class="bus-result-main">
+                      <div class="bus-result-title">${escapeHtml(st.stationSeq)}. ${escapeHtml(st.stationName)}</div>
+                      <div class="bus-result-sub">ID ${escapeHtml(st.stationId)}</div>
+                    </div>
+                    <span class="bus-type-pill" style="background:#059669;">추가</span>
+                  </button>
+                `).join('');
+                resEl.querySelectorAll('[data-save-stop]').forEach(sb => {
+                  sb.addEventListener('click', () => {
+                    const pick = JSON.parse(sb.getAttribute('data-save-stop'));
+                    const newFav = {
+                      id: `bus-${Date.now()}`,
+                      routeId: pick.routeId,
+                      routeName: pick.routeName,
+                      routeTypeName: pick.routeTypeName,
+                      stationId: pick.stationId,
+                      stationName: pick.stationName,
+                      walkMin: 8,
+                      bufferMin: 1
+                    };
+                    busState.favorites.unshift(newFav);
+                    busState.selectedId = newFav.id;
+                    saveBusFavorites();
+                    closeAllSheets();
+                    showToast(tr('busSavedToast'));
+                    if (state.settings.mode === 'live') refreshBusLive(false);
+                    else { seedDemoBusData(newFav); renderBusAll(); }
+                  });
+                });
+              } catch (err) {
+                resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+              }
+            });
+          });
+        } catch (err) {
+          resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+        }
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      async function handleBusStopSearch(useGpsSort) {
+        const sigun = document.getElementById('busCitySelect').value;
+        const kw = document.getElementById('busStopQueryInput').value.trim();
+        const resEl = document.getElementById('busStopResults');
+        resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busLoading'))}</div>`;
+        try {
+          let rows = busState.cityStationsCache[sigun];
+          if (!rows) {
+            const data = await proxyGetJson({ endpoint: 'busStation', sigun, pIndex: 1, pSize: 1000 });
+            rows = (data && data.BusStation && data.BusStation[1] && Array.isArray(data.BusStation[1].row)) ? data.BusStation[1].row : [];
+            busState.cityStationsCache[sigun] = rows;
+          }
+          let filtered = kw ? rows.filter(r => String(r.STATION_NM_INFO || '').includes(kw)) : rows;
+          if (useGpsSort && busState.userPos) {
+            filtered = [...filtered].sort((a, b) => {
+              const da = haversineKm(busState.userPos.lat, busState.userPos.lng, Number(a.WGS84_LAT) || 0, Number(a.WGS84_LOGT) || 0);
+              const db = haversineKm(busState.userPos.lat, busState.userPos.lng, Number(b.WGS84_LAT) || 0, Number(b.WGS84_LOGT) || 0);
+              return da - db;
+            });
+          }
+          if (filtered.length === 0) {
+            resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoResults'))}</div>`;
+            return;
+          }
+          resEl.innerHTML = filtered.slice(0, 30).map(st => `
+            <button type="button" class="bus-result-item" data-pick-station='${escapeHtml(JSON.stringify({ stationId: String(st.STATION_ID), stationName: String(st.STATION_NM_INFO || '') }))}'>
+              <div class="bus-result-main">
+                <div class="bus-result-title">${escapeHtml(st.STATION_NM_INFO || '')}</div>
+                <div class="bus-result-sub">${escapeHtml(st.SIGUN_NM || sigun)} · ${escapeHtml(st.MOBILE_NO_INFO || st.STATION_ID)}</div>
+              </div>
+              <span class="bus-type-pill" style="background:#374151;">선택</span>
+            </button>
+          `).join('');
+          resEl.querySelectorAll('[data-pick-station]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const info = JSON.parse(btn.getAttribute('data-pick-station'));
+              resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busLoading'))}</div>`;
+              try {
+                const arrData = await proxyGetJson({ endpoint: 'busArrival', stationId: info.stationId });
+                const arrs = normalizeBusArray(arrData && arrData.response && arrData.response.msgBody && arrData.response.msgBody.busArrivalList);
+                if (arrs.length === 0) {
+                  resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoArrival'))}</div>`;
+                  return;
+                }
+                resEl.innerHTML = arrs.map(a => `
+                  <button type="button" class="bus-result-item" data-pin-arr='${escapeHtml(JSON.stringify({ routeId: String(a.routeId), routeName: String(a.routeName || a.routeId), routeTypeName: String(a.routeTypeName || '경기버스'), stationId: info.stationId, stationName: info.stationName }))}'>
+                    <div class="bus-result-main">
+                      <div class="bus-result-title">${escapeHtml(a.routeName || a.routeId)}</div>
+                      <div class="bus-result-sub">${escapeHtml(info.stationName)} · ${escapeHtml(a.predictTime1 ? `${a.predictTime1}분 후` : '-')}</div>
+                    </div>
+                    <span class="bus-type-pill" style="background:#059669;">추가</span>
+                  </button>
+                `).join('');
+                resEl.querySelectorAll('[data-pin-arr]').forEach(pb => {
+                  pb.addEventListener('click', () => {
+                    const pick = JSON.parse(pb.getAttribute('data-pin-arr'));
+                    const newFav = {
+                      id: `bus-${Date.now()}`,
+                      routeId: pick.routeId,
+                      routeName: pick.routeName,
+                      routeTypeName: pick.routeTypeName,
+                      stationId: pick.stationId,
+                      stationName: pick.stationName,
+                      walkMin: 8,
+                      bufferMin: 1
+                    };
+                    busState.favorites.unshift(newFav);
+                    busState.selectedId = newFav.id;
+                    saveBusFavorites();
+                    closeAllSheets();
+                    showToast(tr('busSavedToast'));
+                    if (state.settings.mode === 'live') refreshBusLive(false);
+                    else { seedDemoBusData(newFav); renderBusAll(); }
+                  });
+                });
+              } catch (err) {
+                resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+              }
+            });
+          });
+        } catch (err) {
+          resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+        }
+      }
+
+      function bindBusEvents() {
+        document.getElementById('tabSubwayBtn').addEventListener('click', () => setActiveAppTab('subway'));
+        document.getElementById('tabBusBtn').addEventListener('click', () => setActiveAppTab('bus'));
+        document.getElementById('addBusHeadBtn').addEventListener('click', () => openSheet('busAddSheet'));
+        document.getElementById('toggleBusTimelineBtn').addEventListener('click', () => {
+          busState.timelineOpen = !busState.timelineOpen;
+          renderBusTimeline();
+        });
+        document.getElementById('busWalkMinusBtn').addEventListener('click', () => {
+          const fav = getSelectedBus();
+          if (!fav) return;
+          fav.walkMin = Math.max(0, getBusWalkMin(fav) - 1);
+          saveBusFavorites();
+          renderBusAll();
+        });
+        document.getElementById('busWalkPlusBtn').addEventListener('click', () => {
+          const fav = getSelectedBus();
+          if (!fav) return;
+          fav.walkMin = Math.min(60, getBusWalkMin(fav) + 1);
+          saveBusFavorites();
+          renderBusAll();
+        });
+        document.getElementById('deleteBusBtn').addEventListener('click', () => {
+          if (busState.favorites.length <= 1) {
+            showToast(tr('busMinFavToast'));
+            return;
+          }
+          const fav = getSelectedBus();
+          if (!fav) return;
+          busState.favorites = busState.favorites.filter(f => f.id !== fav.id);
+          busState.selectedId = busState.favorites[0].id;
+          saveBusFavorites();
+          seedDemoBusData(getSelectedBus());
+          renderBusAll();
+          showToast(tr('busDeletedToast'));
+        });
+
+        document.getElementById('busSearchTabRoute').addEventListener('click', () => {
+          document.getElementById('busSearchTabRoute').classList.add('active');
+          document.getElementById('busSearchTabStop').classList.remove('active');
+          document.getElementById('busSearchRoutePane').style.display = 'block';
+          document.getElementById('busSearchStopPane').style.display = 'none';
+        });
+        document.getElementById('busSearchTabStop').addEventListener('click', () => {
+          document.getElementById('busSearchTabStop').classList.add('active');
+          document.getElementById('busSearchTabRoute').classList.remove('active');
+          document.getElementById('busSearchStopPane').style.display = 'block';
+          document.getElementById('busSearchRoutePane').style.display = 'none';
+        });
+        document.getElementById('busRouteSearchBtn').addEventListener('click', handleBusRouteSearch);
+        document.getElementById('busStopSearchBtn').addEventListener('click', () => handleBusStopSearch(false));
+        document.getElementById('busGpsSortBtn').addEventListener('click', () => {
+          if (!navigator.geolocation) {
+            showToast(tr('busGpsFailToast'));
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(pos => {
+            busState.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            handleBusStopSearch(true);
+          }, () => showToast(tr('busGpsFailToast')), { timeout: 5000 });
+        });
+      }
+
       /* ---------------- 초기화 ---------------- */
       function init() {
         loadPersistedState();
+        loadBusState();
         initAllDemoTrains();
+        seedDemoBusData(getSelectedBus());
         applyStaticTranslations();
         bindEvents();
+        bindBusEvents();
         renderAll();
+        setActiveAppTab(busState.activeTab);
         startTimers();
 
         if (state.settings.mode === 'live') {
