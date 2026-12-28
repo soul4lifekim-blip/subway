@@ -869,6 +869,82 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .transfer-rec-card {
+      background: #FFFBEB;
+      border: 1.5px solid #F59E0B;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: #451A03;
+    }
+
+    .transfer-rec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .transfer-rec-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400E;
+    }
+
+    .transfer-save-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #D97706;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .transfer-legs {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .transfer-leg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #FDE68A;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .transfer-mid-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #B45309;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .transfer-rec-foot {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #78350F;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
     .leave-status-row {
       display: flex;
       align-items: center;
@@ -2016,6 +2092,7 @@
         </div>
 
         <div class="next-catch-bar" id="nextCatchBar" style="display:none;" role="button" tabindex="0"></div>
+        <div class="transfer-rec-card" id="transferRecCard" style="display:none;"></div>
 
         <div class="arrival-box">
           <div class="arrival-head">
@@ -2552,6 +2629,16 @@
           confirmDeleteMsg: n => `‘${n}’ 경로를 저장 목록에서 삭제할까요?`,
           confirmResetTitle: '기본 경로 초기화',
           confirmResetMsg: '저장된 모든 경로를 오산·수원·용산 기본 출퇴근 경로로 되돌릴까요?',
+          transferRecTitle: '환승 추천 (더 빠를 때만)',
+          transferTypeLocalExp: '일반→급행 환승',
+          transferTypeShortHub: '중간역 환승',
+          transferFasterBy: m => `직통보다 ${m}분 빠름`,
+          transferWaitBuffer: (w, b) => `대기 약 ${w}분 · 환승 여유 ${b}분`,
+          transferAtStation: st => `${st} 환승`,
+          transferLeg1: (type, dest, leave) => `1구간 [${type}] ${dest} · ${leave}`,
+          transferLeg2: (type, dest) => `2구간 [${type}] ${dest}`,
+          transferFinalEta: (end, clock) => `도착역(${end}) 약 ${clock} 도착`,
+          transferVsDirect: directClock => `직통 예상 ${directClock}`,
           resetBtnText: '초기화'
         },
         en: {
@@ -2684,6 +2771,16 @@
           confirmDeleteMsg: n => `Delete '${n}' from saved routes?`,
           confirmResetTitle: 'Reset Routes',
           confirmResetMsg: 'Restore default Osan, Suwon, and Yongsan commute routes?',
+          transferRecTitle: 'Faster Transfer Option',
+          transferTypeLocalExp: 'Local → Express',
+          transferTypeShortHub: 'Hub Transfer',
+          transferFasterBy: m => `${m} min faster`,
+          transferWaitBuffer: (w, b) => `Wait ~${w}m · ${b}m buffer`,
+          transferAtStation: st => `Transfer at ${st}`,
+          transferLeg1: (type, dest, leave) => `Leg 1 [${type}] ${dest} · ${leave}`,
+          transferLeg2: (type, dest) => `Leg 2 [${type}] ${dest}`,
+          transferFinalEta: (end, clock) => `Arrives ${end} ~${clock}`,
+          transferVsDirect: directClock => `Direct ~${directClock}`,
           resetBtnText: 'Reset'
         },
         ru: {
@@ -2816,6 +2913,16 @@
           confirmDeleteMsg: n => `Удалить маршрут «${n}»?`,
           confirmResetTitle: 'Сброс маршрутов',
           confirmResetMsg: 'Восстановить базовые маршруты Осан, Сувон и Ёнсан?',
+          transferRecTitle: 'Быстрая пересадка',
+          transferTypeLocalExp: 'Обычн. → Экспресс',
+          transferTypeShortHub: 'Пересадка на узле',
+          transferFasterBy: m => `На ${m} мин быстрее`,
+          transferWaitBuffer: (w, b) => `Ожид. ~${w}м · запас ${b}м`,
+          transferAtStation: st => `Пересадка: ${st}`,
+          transferLeg1: (type, dest, leave) => `Этап 1 [${type}] ${dest} · ${leave}`,
+          transferLeg2: (type, dest) => `Этап 2 [${type}] ${dest}`,
+          transferFinalEta: (end, clock) => `Прибытие (${end}) ~${clock}`,
+          transferVsDirect: directClock => `Прямой ~${directClock}`,
           resetBtnText: 'Сбросить'
         }
       };
@@ -2962,10 +3069,10 @@
           color: '#0052A4',
           soft: 'rgba(0, 82, 164, 0.10)',
           upDest: ['용산행', '청량리행', '광운대행', '구로행'],
-          downDest: ['병점행', '천안행', '신창행', '평택행'],
+          downDest: ['천안행', '신창행', '평택행', '천안행', '신창행', '병점행'],
           stations: [
             { name: '평택', express: true, transfers: ['KTX'] },
-            { name: '평택지제', express: false, transfers: ['SRT'] },
+            { name: '평택지제', express: true, transfers: ['SRT'] },
             { name: '서정리', express: true, transfers: [] },
             { name: '송탄', express: false, transfers: [] },
             { name: '진위', express: false, transfers: [] },
@@ -2977,7 +3084,7 @@
             { name: '수원', express: true, transfers: ['수인분당', 'KTX'] },
             { name: '화서', express: false, transfers: [] },
             { name: '성균관대', express: true, transfers: [] },
-            { name: '의왕', express: true, transfers: [] },
+            { name: '의왕', express: false, transfers: [] },
             { name: '당정', express: false, transfers: [] },
             { name: '군포', express: true, transfers: [] },
             { name: '금정', express: false, transfers: ['4호선'] },
@@ -2985,7 +3092,7 @@
             { name: '안양', express: true, transfers: [] },
             { name: '관악', express: false, transfers: [] },
             { name: '석수', express: false, transfers: [] },
-            { name: '금천구청', express: false, transfers: [] },
+            { name: '금천구청', express: true, transfers: [] },
             { name: '독산', express: false, transfers: [] },
             { name: '가산디지털단지', express: true, transfers: ['7호선'] },
             { name: '구로', express: true, transfers: [] },
@@ -3330,6 +3437,36 @@
           }
         }
 
+        if (lineName === '1호선') {
+          const uiwangIdx = meta.stations.findIndex(s => s.name === '의왕');
+          const gunpoIdx = meta.stations.findIndex(s => s.name === '군포');
+          if (uiwangIdx > 2 && gunpoIdx > 2) {
+            trains.push({
+              id: '1호선-DEMO-TR-L1',
+              trainNo: 'K0485',
+              line: '1호선',
+              dir: 'down',
+              isExpress: false,
+              dest: '천안행',
+              pos: Math.min(len - 1.2, gunpoIdx + 2.4),
+              status: '운행',
+              congestion: '보통',
+              speedFactor: 1.0
+            });
+            trains.push({
+              id: '1호선-DEMO-TR-EX',
+              trainNo: 'K1931',
+              line: '1호선',
+              dir: 'down',
+              isExpress: true,
+              dest: '천안행',
+              pos: Math.min(len - 1.2, gunpoIdx + 6.8),
+              status: '운행',
+              congestion: '보통',
+              speedFactor: 1.45
+            });
+          }
+        }
         updateTrainStatuses(trains, meta);
         state.trainsByLine[lineName] = trains;
       }
@@ -3460,7 +3597,7 @@
             message: a.arvlMsg2 || '운행 중',
             currentStation: a.arvlMsg3 || '',
             etaSec: Number(a.barvlDt) || 0
-          }));
+          })).filter(a => canLine1TrainServeRoute(a, route));
 
           state.activeDataSource = 'live';
           state.fallbackNotice = '';
@@ -3618,9 +3755,216 @@
         return tr('etaMin')(min);
       }
 
+      /* ---------------- 1호선 본선/지선 종착역 도달 가능성 판별 ---------------- */
+      const LINE1_MAINLINE_SOUTH_TO_NORTH = [
+        '신창', '온양온천', '배방', '탕정', '아산', '쌍용', '봉명', '천안', '두정', '직산', '성환',
+        '평택', '평택지제', '서정리', '송탄', '진위', '오산', '오산대', '세마', '병점', '세류',
+        '수원', '화서', '성균관대', '의왕', '당정', '군포', '금정', '명학', '안양', '관악', '석수',
+        '금천구청', '독산', '가산디지털단지', '구로', '신도림', '영등포', '신길', '대방', '노량진',
+        '용산', '남영', '서울역', '시청', '종각', '종로3가', '종로5가', '동대문', '동묘앞', '신설동',
+        '제기동', '청량리', '회기', '외대앞', '신이문', '석계', '광운대', '월계', '녹천', '창동',
+        '방학', '도봉', '도봉산', '망월사', '회룡', '의정부', '가능', '녹양', '양주', '덕계',
+        '덕정', '지행', '동두천중앙', '보산', '동두천', '소요산', '청산', '전곡', '연천'
+      ];
+
+      const LINE1_GYEONGIN_BRANCH = new Set([
+        '인천', '동인천', '도원', '제물포', '도화', '주안', '간석', '동암', '백운', '부평',
+        '부개', '송내', '중동', '부천', '소사', '역곡', '온수', '오류동', '개봉', '구일'
+      ]);
+
+      const LINE1_SEODONGTAN_BRANCH = new Set(['서동탄']);
+      const LINE1_GWANGMYEONG_BRANCH = new Set(['광명']);
+
+      function normalizeTerminalName(raw) {
+        if (!raw) return '';
+        let s = String(raw).split('-')[0].trim();
+        s = s.replace(/\(.*?\)/g, '')
+          .replace(/급행|특급|일반|방면/g, '')
+          .replace(/행$/g, '')
+          .replace(/역$/g, '')
+          .trim();
+        if (s === '서울') return '서울역';
+        return s;
+      }
+
+      function canLine1TrainServeRoute(train, route) {
+        if (route.line !== '1호선') return true;
+        if (train.dir !== route.direction) return false;
+
+        const startName = normalizeTerminalName(route.start);
+        const endName = normalizeTerminalName(route.end);
+        const startM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(startName);
+        const endM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(endName);
+        if (startM < 0 || endM < 0) return true;
+
+        const minRouteM = Math.min(startM, endM);
+        const guroM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf('구로');
+        const byeongjeomM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf('병점');
+        const geumcheonM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf('금천구청');
+
+        const term = normalizeTerminalName(train.dest);
+
+        // 지선 종착역(경인선 / 서동탄 / 광명) 차단
+        if (term) {
+          if (LINE1_GYEONGIN_BRANCH.has(term) && minRouteM < guroM) return false;
+          if (LINE1_SEODONGTAN_BRANCH.has(term) && minRouteM < byeongjeomM) return false;
+          if (LINE1_GWANGMYEONG_BRANCH.has(term) && minRouteM < geumcheonM) return false;
+
+          // 본선 종착역 도달 가능성 검사
+          const termM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(term);
+          if (termM >= 0) {
+            if (route.direction === 'down' && termM > endM) return false;
+            if (route.direction === 'up' && termM < endM) return false;
+          }
+        }
+
+        // 급행 열차는 출발역·도착역 모두 급행 정차역일 때만 포함
+        if (train.isExpress) {
+          const lineStations = LINES['1호선'].stations;
+          const sSt = lineStations.find(s => normalizeTerminalName(s.name) === startName);
+          const eSt = lineStations.find(s => normalizeTerminalName(s.name) === endName);
+          if ((sSt && !sSt.express) || (eSt && !eSt.express)) {
+            return false;
+          }
+        }
+
+        return true;
+      }
+
+      const LINE1_EXPRESS_STOPS = new Set([
+        '용산', '노량진', '대방', '신길', '영등포', '신도림', '구로', '가산디지털단지', '금천구청',
+        '안양', '군포', '성균관대', '수원', '병점', '오산', '서정리', '평택지제', '평택',
+        '성환', '두정', '천안', '아산', '온양온천', '신창'
+      ]);
+
+      function canTrainReachStation(train, fromName, toName, direction) {
+        if (train.dir !== direction) return false;
+        const fromM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(normalizeTerminalName(fromName));
+        const toM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(normalizeTerminalName(toName));
+        if (fromM < 0 || toM < 0) return false;
+        const term = normalizeTerminalName(train.dest);
+        const minM = Math.min(fromM, toM);
+        const guroM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf('구로');
+        const byeongjeomM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf('병점');
+        const geumcheonM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf('금천구청');
+
+        if (term) {
+          if (LINE1_GYEONGIN_BRANCH.has(term) && minM < guroM) return false;
+          if (LINE1_SEODONGTAN_BRANCH.has(term) && minM < byeongjeomM) return false;
+          if (LINE1_GWANGMYEONG_BRANCH.has(term) && minM < geumcheonM) return false;
+          const termM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(term);
+          if (termM >= 0) {
+            if (direction === 'down' && termM > toM) return false;
+            if (direction === 'up' && termM < toM) return false;
+          }
+        }
+        if (train.isExpress) {
+          if (!LINE1_EXPRESS_STOPS.has(normalizeTerminalName(fromName)) ||
+              !LINE1_EXPRESS_STOPS.has(normalizeTerminalName(toName))) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function computeBestTransferOption(route, directCatchable) {
+        if (route.line !== '1호선') return null;
+        const meta = getLineMeta('1호선');
+        const stations = meta.stations;
+        const startIdx = stations.findIndex(s => s.name === route.start);
+        const endIdx = stations.findIndex(s => s.name === route.end);
+        if (startIdx < 0 || endIdx < 0 || startIdx === endIdx) return null;
+
+        const isUp = route.direction === 'up';
+        const transferBufferSec = 120; // 플랫폼 환승 여유 버퍼 2분
+        const trains = (state.trainsByLine['1호선'] || []).filter(t => t.dir === route.direction);
+        if (trains.length < 2) return null;
+
+        // 출발역~도착역 사이의 중간역 목록
+        const midIndices = [];
+        if (isUp) {
+          for (let i = startIdx + 1; i < endIdx; i++) midIndices.push(i);
+        } else {
+          for (let i = startIdx - 1; i > endIdx; i--) midIndices.push(i);
+        }
+        if (midIndices.length === 0) return null;
+
+        const directEndEtaSec = directCatchable
+          ? (directCatchable.etaSec + estimateRideDurationSec(route, directCatchable.train.isExpress))
+          : Infinity;
+
+        let best = null;
+
+        trains.forEach(leg1 => {
+          const leg1StartEta = computeTrainEtaSec(leg1, startIdx);
+          if (leg1StartEta === null || leg1StartEta > 2400) return;
+          const leave1 = getLeaveByInfo(leg1StartEta, route);
+          if (leave1.status === 'impossible') return;
+
+          midIndices.forEach(hIdx => {
+            const hubStation = stations[hIdx];
+            // 1구간 열차가 출발역 -> 환승역 H를 실제로 운행 가능한지 검사
+            if (!canTrainReachStation(leg1, route.start, hubStation.name, route.direction)) return;
+
+            const stopCount1 = Math.abs(hIdx - startIdx);
+            const ride1Sec = stopCount1 * getSecPerStop(leg1.isExpress);
+            const arrAtHSec = leg1StartEta + ride1Sec;
+
+            // 시나리오 구분:
+            // A) 일반 -> 급행 환승 (H가 급행 정차역 & 도착역도 급행 정차역)
+            // B) 단축 종착역 -> 계속 운행/급행 환승 (leg1 종착역이 정확히 H)
+            const leg1Term = normalizeTerminalName(leg1.dest);
+            const isShortTurnHub = leg1Term === normalizeTerminalName(hubStation.name);
+            const isLocalToExpressCandidate = !leg1.isExpress && LINE1_EXPRESS_STOPS.has(normalizeTerminalName(hubStation.name)) && LINE1_EXPRESS_STOPS.has(normalizeTerminalName(route.end));
+
+            if (!isShortTurnHub && !isLocalToExpressCandidate) return;
+
+            // 2구간 열차 탐색: H -> route.end 운행 가능하고, 환승 버퍼 이후 H역 도착/출발
+            trains.forEach(leg2 => {
+              if (leg2.id === leg1.id) return;
+              if (!isShortTurnHub && !leg2.isExpress) return; // 일반->급행 시나리오에선 2구간은 급행만
+              if (!canTrainReachStation(leg2, hubStation.name, route.end, route.direction)) return;
+
+              const leg2AtHEta = computeTrainEtaSec(leg2, hIdx);
+              if (leg2AtHEta === null) return;
+              if (leg2AtHEta < arrAtHSec + transferBufferSec) return;
+
+              const waitSec = Math.max(transferBufferSec, leg2AtHEta - arrAtHSec);
+              const stopCount2 = Math.abs(endIdx - hIdx);
+              const ride2Sec = stopCount2 * getSecPerStop(leg2.isExpress);
+              const totalEndEtaSec = leg2AtHEta + ride2Sec;
+
+              // 직통보다 최소 60초(1분) 이상 빠를 때만 후보로 채택
+              if (directEndEtaSec !== Infinity && (directEndEtaSec - totalEndEtaSec) < 60) return;
+
+              if (!best || totalEndEtaSec < best.totalEndEtaSec) {
+                best = {
+                  type: isShortTurnHub ? 'short_hub' : 'local_express',
+                  leg1,
+                  leg2,
+                  hubName: hubStation.name,
+                  leg1StartEta,
+                  leave1,
+                  arrAtHSec,
+                  leg2AtHEta,
+                  waitSec,
+                  bufferMin: 2,
+                  totalEndEtaSec,
+                  directEndEtaSec,
+                  savedMin: directEndEtaSec === Infinity ? 0 : Math.max(1, Math.round((directEndEtaSec - totalEndEtaSec) / 60))
+                };
+              }
+            });
+          });
+        });
+
+        return best;
+      }
+
       function getApproachingTrains(route, targetGlobalIdx) {
         const trains = (state.trainsByLine[route.line] || []).filter(t => {
           if (t.dir !== route.direction) return false;
+          if (!canLine1TrainServeRoute(t, route)) return false;
           if (state.filter === 'express' && !t.isExpress) return false;
           if (state.filter === 'local' && t.isExpress) return false;
           return true;
@@ -3767,6 +4111,8 @@
 
         if (allUpcoming.length === 0) {
           nextCatchEl.style.display = 'none';
+          const tEl = document.getElementById('transferRecCard');
+          if (tEl) tEl.style.display = 'none';
           expandBtn.style.display = 'none';
           listEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('emptyArrival'))}</div>`;
           return;
@@ -3804,6 +4150,52 @@
             <div class="next-catch-main">${escapeHtml(tr('nextCatchEmpty'))}</div>
           `;
           nextCatchEl.onclick = null;
+        }
+
+        // 환승 추천 카드 (직통보다 최소 1분 이상 빠를 때만 별도 표시)
+        const transferEl = document.getElementById('transferRecCard');
+        const transferRec = computeBestTransferOption(route, catchable);
+        if (transferRec && transferEl) {
+          const typeLabel = transferRec.type === 'local_express' ? tr('transferTypeLocalExp') : tr('transferTypeShortHub');
+          const l1Type = transferRec.leg1.isExpress ? tr('express') : tr('local');
+          const l2Type = transferRec.leg2.isExpress ? tr('express') : tr('local');
+          const leaveTxt = transferRec.leave1.status === 'now'
+            ? tr('leaveNow')
+            : `${transferRec.leave1.leaveClock} (${transferRec.leave1.badge})`;
+          const waitMin = Math.max(2, Math.round(transferRec.waitSec / 60));
+          const hubLabel = formatStationName(transferRec.hubName, true);
+          const finalClock = formatClockHHMM(transferRec.totalEndEtaSec);
+          const directClockText = transferRec.directEndEtaSec !== Infinity
+            ? tr('transferVsDirect')(formatClockHHMM(transferRec.directEndEtaSec))
+            : '';
+
+          transferEl.style.display = 'flex';
+          transferEl.innerHTML = `
+            <div class="transfer-rec-head">
+              <span class="transfer-rec-title">${escapeHtml(tr('transferRecTitle'))} · ${escapeHtml(typeLabel)}</span>
+              ${transferRec.savedMin > 0 ? `<span class="transfer-save-badge">${escapeHtml(tr('transferFasterBy')(transferRec.savedMin))}</span>` : ''}
+            </div>
+            <div class="transfer-legs">
+              <div class="transfer-leg-row">
+                <span>${escapeHtml(tr('transferLeg1')(l1Type, formatDest(transferRec.leg1.dest), leaveTxt))}</span>
+                <strong>${formatClockHHMM(transferRec.arrAtHSec)}</strong>
+              </div>
+              <div class="transfer-mid-note">
+                <span>${escapeHtml(tr('transferAtStation')(hubLabel))}</span>
+                <span>${escapeHtml(tr('transferWaitBuffer')(waitMin, transferRec.bufferMin))}</span>
+              </div>
+              <div class="transfer-leg-row">
+                <span>${escapeHtml(tr('transferLeg2')(l2Type, formatDest(transferRec.leg2.dest)))}</span>
+                <strong>${formatClockHHMM(transferRec.leg2AtHEta)}</strong>
+              </div>
+            </div>
+            <div class="transfer-rec-foot">
+              <span>${escapeHtml(tr('transferFinalEta')(endShort, finalClock))}</span>
+              <span>${escapeHtml(directClockText)}</span>
+            </div>
+          `;
+        } else if (transferEl) {
+          transferEl.style.display = 'none';
         }
 
         const visibleCount = state.showAllTrains ? allUpcoming.length : Math.min(4, allUpcoming.length);
@@ -3885,6 +4277,7 @@
 
         return (state.trainsByLine[route.line] || []).filter(t => {
           if (t.dir !== route.direction) return false;
+          if (!canLine1TrainServeRoute(t, route)) return false;
           if (state.filter === 'express' && !t.isExpress) return false;
           if (state.filter === 'local' && t.isExpress) return false;
           return t.pos >= minG && t.pos <= maxG;
