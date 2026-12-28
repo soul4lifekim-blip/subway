@@ -656,6 +656,82 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .arrival-card-wrap {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1px solid var(--surface-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .arrival-card-wrap:active { transform: scale(0.99); }
+
+    .arrival-card-wrap.primary {
+      border-color: var(--line-color);
+      box-shadow: 0 2px 8px rgba(0, 82, 164, 0.08);
+    }
+
+    .arrival-card-main {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .arrival-dest-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--line-color-soft);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arrival-dest-bar-label {
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .arrival-dest-bar-time {
+      color: var(--line-color);
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .track-dir-banner {
+      margin: 6px 16px 2px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .track-dir-banner strong {
+      color: var(--line-color);
+    }
+
     .empty-arrival {
       font-size: 12.5px;
       color: var(--text-muted);
@@ -1124,6 +1200,24 @@
 
     .v-train-icon-btn.express {
       background: var(--express-color);
+    }
+
+    .v-train-icon-btn.dir-up svg {
+      animation: arrowFloatUp 1.35s ease-in-out infinite;
+    }
+
+    .v-train-icon-btn.dir-down svg {
+      animation: arrowFloatDown 1.35s ease-in-out infinite;
+    }
+
+    @keyframes arrowFloatUp {
+      0%, 100% { transform: translateY(1.5px); opacity: 0.9; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+
+    @keyframes arrowFloatDown {
+      0%, 100% { transform: translateY(-1.5px); opacity: 0.9; }
+      50% { transform: translateY(2px); opacity: 1; }
     }
 
     .v-train-icon-btn.pulse {
@@ -1714,6 +1808,11 @@
           </div>
         </div>
 
+        <div class="track-dir-banner" id="trackDirBanner">
+          <span id="trackDirFlow">출발(상단) → 도착(하단)</span>
+          <strong id="trackDirLabel">상행</strong>
+        </div>
+
         <div class="track-legend">
           <div class="legend-items">
             <span class="legend-item"><span class="legend-dot" id="legendLocalDot"></span>일반</span>
@@ -1813,24 +1912,23 @@
         <button type="button" class="dir-option" id="modeLiveBtn">실시간 API 연동</button>
       </div>
       <p class="hint-text">
-        인증키가 없거나 브라우저 직접 호출이 차단될 경우, 자동으로 데모 모드로 안전하게 전환되어 표시됩니다.
+        Cloudflare Worker 프록시(<code>subway-proxy.soul4life-kim.workers.dev</code>)가 연결되어 있어 인증키 입력 없이 <strong>실시간 API 연동</strong>을 바로 켤 수 있습니다.
       </p>
     </div>
 
     <div class="setting-box">
-      <p class="setting-box-title">서울 열린데이터광장 인증키</p>
+      <p class="setting-box-title">연동 프록시 정보 (선택 설정)</p>
+      <div class="hint-text" style="margin-top:0;margin-bottom:8px;">
+        기본 API 키는 Worker 시크릿(<code>SEOUL_API_KEY</code>)에 안전하게 저장되어 있으며, 필요 시 아래에서 개인 인증키를 추가로 저장해 둘 수 있습니다.
+      </div>
       <div class="api-key-wrap">
-        <input type="password" class="form-input" id="apiKeyInput" placeholder="data.seoul.go.kr API 키 붙여넣기" autocomplete="off">
+        <input type="password" class="form-input" id="apiKeyInput" placeholder="선택: 별도 data.seoul.go.kr API 키" autocomplete="off">
         <button type="button" class="key-toggle-btn" id="toggleKeyVisibilityBtn">보기</button>
       </div>
       <div class="btn-row">
         <button type="button" class="primary-btn" style="height:40px;font-size:13px;" id="saveApiKeyBtn">인증키 저장·적용</button>
         <button type="button" class="secondary-btn" style="height:40px;font-size:13px;" id="clearApiKeyBtn">인증키 삭제</button>
       </div>
-      <p class="hint-text">
-        호출 대상: <code>realtimePosition</code> 및 <code>realtimeStationArrival</code> (HTTPS).<br>
-        서울 열린데이터광장 기본 HTTP 정책이나 CORS 제한으로 브라우저 직접 조회가 거부되면 데모 시뮬레이션으로 자동 대체됩니다.
-      </p>
     </div>
 
     <div class="setting-box">
@@ -2221,10 +2319,7 @@
           } catch (e) { /* 무시 */ }
         }
 
-        if (state.settings.mode === 'live' && !state.settings.apiKey) {
-          state.settings.mode = 'demo';
-        }
-        state.activeDataSource = state.settings.mode === 'live' && state.settings.apiKey ? 'live' : 'demo';
+        state.activeDataSource = state.settings.mode === 'live' ? 'live' : 'demo';
         state.countdown = state.settings.refreshSec > 0 ? state.settings.refreshSec : 15;
 
         if (safeGetStorage(STORAGE_KEYS.pwaDismissed) === '1') {
@@ -2368,8 +2463,8 @@
         });
       }
 
-      /* ---------------- 실시간 서울 열린데이터광장 API 연동 ---------------- */
-        const PROXY_BASE_URL = 'https://subway-proxy.soul4life-kim.workers.dev';
+      /* ---------------- 실시간 서울 열린데이터광장 API 연동 (Cloudflare Worker 프록시) ---------------- */
+      const PROXY_BASE_URL = 'https://subway-proxy.soul4life-kim.workers.dev';
 
       async function fetchRealTimeData(route) {
         const encodedLine = encodeURIComponent(route.line);
@@ -2510,13 +2605,42 @@
         };
       }
 
+      function getSecPerStop(isExpress) {
+        // 수도권 전철 역간 평균 소요시간(정차 포함): 급행 약 1분 42초, 일반 약 2분 20초
+        return isExpress ? 102 : 140;
+      }
+
+      function estimateRideDurationSec(route, isExpress) {
+        const meta = getLineMeta(route.line);
+        const startIdx = meta.stations.findIndex(s => s.name === route.start);
+        const endIdx = meta.stations.findIndex(s => s.name === route.end);
+        const stopCount = Math.max(1, Math.abs(endIdx - startIdx));
+        return stopCount * getSecPerStop(isExpress);
+      }
+
+      function formatClockHHMM(totalSecFromNow) {
+        const target = new Date(Date.now() + Math.max(0, totalSecFromNow) * 1000);
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(target.getHours())}:${pad(target.getMinutes())}`;
+      }
+
+      function formatTotalRemainingText(totalSecFromNow) {
+        const totalMin = Math.max(1, Math.round(Math.max(0, totalSecFromNow) / 60));
+        if (totalMin >= 60) {
+          const h = Math.floor(totalMin / 60);
+          const m = totalMin % 60;
+          return m > 0 ? `총 ${h}시간 ${m}분 남음` : `총 ${h}시간 남음`;
+        }
+        return `총 ${totalMin}분 남음`;
+      }
+
       function computeTrainEtaSec(train, targetGlobalIdx) {
         const diff = train.dir === 'up'
           ? targetGlobalIdx - train.pos
           : train.pos - targetGlobalIdx;
         if (diff < -0.18) return null; // 이미 지나감
         if (diff <= 0.12) return 0; // 도착/진입
-        const secPerStop = train.isExpress ? 52 : 76;
+        const secPerStop = getSecPerStop(train.isExpress);
         return Math.max(10, Math.round(diff * secPerStop));
       }
 
@@ -2646,6 +2770,17 @@
         document.getElementById('arrivalStationLabel').textContent = `${route.start}역 (${dirText}) 도착 예정`;
         document.getElementById('lastUpdatedText').textContent = `${formatTimeHHMMSS(state.lastUpdatedAt)} 기준`;
         document.getElementById('legendLocalDot').style.background = seg.meta.color;
+        const dirFlowEl = document.getElementById('trackDirFlow');
+        const dirLabelEl = document.getElementById('trackDirLabel');
+        if (dirFlowEl && dirLabelEl) {
+          if (route.direction === 'up') {
+            dirFlowEl.textContent = `${route.end}(상단) ← ${route.start}(하단) · 위로 이동`;
+            dirLabelEl.textContent = '상행 ↑';
+          } else {
+            dirFlowEl.textContent = `${route.start}(상단) → ${route.end}(하단) · 아래로 이동`;
+            dirLabelEl.textContent = '하행 ↓';
+          }
+        }
 
         const listEl = document.getElementById('arrivalList');
 
@@ -2657,21 +2792,34 @@
             .slice(0, 2);
 
           if (filtered.length > 0) {
-            listEl.innerHTML = filtered.map((a, idx) => `
-              <div class="arrival-row ${idx === 0 ? 'primary' : ''}">
-                <div class="arrival-left">
-                  <span class="train-type-badge ${a.isExpress ? 'express' : 'local'}">${a.isExpress ? '급행' : '일반'}</span>
-                  <div class="arrival-info">
-                    <div class="arrival-dest">${escapeHtml(a.dest)}</div>
-                    <div class="arrival-pos">${escapeHtml(a.currentStation || '실시간 위치 조회됨')}</div>
+            listEl.innerHTML = filtered.map((a, idx) => {
+              const rideSec = estimateRideDurationSec(route, a.isExpress);
+              const totalToDestSec = (a.etaSec > 0 ? a.etaSec : 0) + rideSec;
+              const destClock = formatClockHHMM(totalToDestSec);
+              const totalRemainText = formatTotalRemainingText(totalToDestSec);
+
+              return `
+                <div class="arrival-card-wrap ${idx === 0 ? 'primary' : ''}">
+                  <div class="arrival-card-main">
+                    <div class="arrival-left">
+                      <span class="train-type-badge ${a.isExpress ? 'express' : 'local'}">${a.isExpress ? '급행' : '일반'}</span>
+                      <div class="arrival-info">
+                        <div class="arrival-dest">${escapeHtml(a.dest)}</div>
+                        <div class="arrival-pos">${escapeHtml(a.currentStation || '실시간 위치 조회됨')}</div>
+                      </div>
+                    </div>
+                    <div class="arrival-right">
+                      <div class="arrival-eta ${a.etaSec > 0 && a.etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(a.message)}</div>
+                      <div class="arrival-stops-left">${escapeHtml(a.trainNo)}열차</div>
+                    </div>
+                  </div>
+                  <div class="arrival-dest-bar">
+                    <span class="arrival-dest-bar-label">도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</span>
+                    <span class="arrival-dest-bar-time">${totalRemainText}</span>
                   </div>
                 </div>
-                <div class="arrival-right">
-                  <div class="arrival-eta ${a.etaSec > 0 && a.etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(a.message)}</div>
-                  <div class="arrival-stops-left">${escapeHtml(a.trainNo)}열차</div>
-                </div>
-              </div>
-            `).join('');
+              `;
+            }).join('');
             return;
           }
         }
@@ -2690,18 +2838,29 @@
             : (train.status === '진입' ? `${train.stationName}역 진입 중` : `${train.stationName}역 출발`);
           const stopsText = stopsLeft === 0 ? '이번 열차' : `${stopsLeft}역 전`;
 
+          const rideSec = estimateRideDurationSec(route, train.isExpress);
+          const totalToDestSec = etaSec + rideSec;
+          const destClock = formatClockHHMM(totalToDestSec);
+          const totalRemainText = formatTotalRemainingText(totalToDestSec);
+
           return `
-            <button type="button" class="arrival-row ${idx === 0 ? 'primary' : ''}" data-train-id="${escapeHtml(train.id)}">
-              <div class="arrival-left">
-                <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${train.isExpress ? '급행' : '일반'}</span>
-                <div class="arrival-info">
-                  <div class="arrival-dest">${escapeHtml(train.dest)} <span style="font-weight:500;font-size:11.5px;color:var(--text-muted);">${escapeHtml(train.trainNo)}</span></div>
-                  <div class="arrival-pos">${escapeHtml(posLabel)}</div>
+            <button type="button" class="arrival-card-wrap ${idx === 0 ? 'primary' : ''}" data-train-id="${escapeHtml(train.id)}">
+              <div class="arrival-card-main">
+                <div class="arrival-left">
+                  <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${train.isExpress ? '급행' : '일반'}</span>
+                  <div class="arrival-info">
+                    <div class="arrival-dest">${escapeHtml(train.dest)} <span style="font-weight:500;font-size:11.5px;color:var(--text-muted);">${escapeHtml(train.trainNo)}</span></div>
+                    <div class="arrival-pos">${escapeHtml(posLabel)}</div>
+                  </div>
+                </div>
+                <div class="arrival-right">
+                  <div class="arrival-eta ${etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(etaLabel)}</div>
+                  <div class="arrival-stops-left">${escapeHtml(stopsText)}</div>
                 </div>
               </div>
-              <div class="arrival-right">
-                <div class="arrival-eta ${etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(etaLabel)}</div>
-                <div class="arrival-stops-left">${escapeHtml(stopsText)}</div>
+              <div class="arrival-dest-bar">
+                <span class="arrival-dest-bar-label">도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</span>
+                <span class="arrival-dest-bar-time">${totalRemainText}</span>
               </div>
             </button>
           `;
@@ -2753,16 +2912,20 @@
 
       function renderVerticalTrack(container, route, seg, visibleTrains) {
         const rowH = 58;
-        const stations = seg.displayStations;
-        const firstG = stations[0].globalIdx;
+        const isUp = route.direction === 'up';
+        // 실제 지도 방향: 상행은 도착(북측/상단) ← 출발(남측/하단), 하행은 출발(북측/상단) → 도착(남측/하단)
+        const stations = isUp ? [...seg.displayStations].reverse() : seg.displayStations;
+        const topGlobalIdx = stations[0].globalIdx; // 항상 최북단(인덱스 최댓값) 역
+        const trackKey = `${route.id}|${route.direction}|${state.filter}|vertical`;
 
-        // 역별 다음 열차 ETA 간단 표시
+        // 역별 행 HTML 생성
         const rowsHtml = stations.map((st, idx) => {
           const isFirst = idx === 0;
           const isLast = idx === stations.length - 1;
           const prevIsApproach = idx > 0 && stations[idx - 1].isApproach;
-          const topClass = isFirst ? 'none' : ((st.isApproach && prevIsApproach) || (st.isStart && prevIsApproach) ? 'approach' : '');
-          const botClass = isLast ? 'none' : (st.isApproach ? 'approach' : '');
+          const nextIsApproach = idx < stations.length - 1 && stations[idx + 1].isApproach;
+          const topClass = isFirst ? 'none' : ((st.isApproach || prevIsApproach) ? 'approach' : '');
+          const botClass = isLast ? 'none' : ((st.isApproach || nextIsApproach) ? 'approach' : '');
 
           const rowClasses = ['v-station-row'];
           if (st.isApproach) rowClasses.push('approach-row');
@@ -2775,7 +2938,6 @@
           if (st.isStart) orderLabel = '출발';
           else if (st.isEnd) orderLabel = '도착';
           else if (st.isApproach) orderLabel = '접근';
-          else orderLabel = '';
 
           const nextArr = !st.isApproach ? getApproachingTrains(route, st.globalIdx)[0] : null;
           let etaHtml = '';
@@ -2786,7 +2948,7 @@
               <div class="v-station-sub">${nextArr.train.isExpress ? '급행' : '일반'} · ${escapeHtml(nextArr.train.dest)}</div>
             `;
           } else if (st.isApproach) {
-            etaHtml = `<div class="v-station-sub">이전 구간</div>`;
+            etaHtml = `<div class="v-station-sub">접근 구간</div>`;
           }
 
           const transfersHtml = (st.transfers && st.transfers.length > 0)
@@ -2813,49 +2975,78 @@
           `;
         }).join('');
 
-        // 움직이는 열차 아이콘 (세로 좌표 보간)
-        const trainsHtml = visibleTrains.map(t => {
-          const offsetFromFirst = route.direction === 'up'
-            ? (t.pos - firstG)
-            : (firstG - t.pos);
-          const clampedOffset = Math.max(-0.2, Math.min(stations.length - 0.8, offsetFromFirst));
-          const topPx = (clampedOffset * rowH) + (rowH / 2);
+        // 기존 세로 트랙 프레임이 같으면 열차 마커 DOM을 유지해 CSS transition(상행 ↑ / 하행 ↓)이 부드럽게 작동하도록 처리
+        let wrap = container.querySelector('.vertical-track-wrap');
+        let rowsContainer = container.querySelector('.v-rows-layer');
+        let trainLayer = container.querySelector('.v-train-layer');
 
-          return `
-            <div class="v-train-marker" style="top:${topPx.toFixed(1)}px;">
-              <button type="button" class="v-train-icon-btn ${t.isExpress ? 'express' : ''}" data-train-id="${escapeHtml(t.id)}" aria-label="${escapeHtml(t.dest)} 열차 상세">
-                ${trainArrowSvg('down')}
-              </button>
-              <button type="button" class="v-train-pill ${t.isExpress ? 'express' : ''}" data-train-id="${escapeHtml(t.id)}">
-                <span class="v-train-pill-type">${t.isExpress ? '급행' : '일반'}</span>
-                <span>${escapeHtml(t.dest)}</span>
-                <span class="v-train-pill-status">${escapeHtml(t.status)}</span>
-              </button>
+        if (!wrap || wrap.getAttribute('data-track-key') !== trackKey) {
+          container.innerHTML = `
+            <div class="vertical-track-wrap" data-track-key="${escapeHtml(trackKey)}">
+              <div class="v-track-inner">
+                <div class="v-rows-layer">${rowsHtml}</div>
+                <div class="v-train-layer"></div>
+              </div>
             </div>
           `;
-        }).join('');
+          rowsContainer = container.querySelector('.v-rows-layer');
+          trainLayer = container.querySelector('.v-train-layer');
+        } else {
+          rowsContainer.innerHTML = rowsHtml;
+        }
 
-        container.innerHTML = `
-          <div class="vertical-track-wrap">
-            <div class="v-track-inner">
-              ${rowsHtml}
-              <div class="v-train-layer">${trainsHtml}</div>
-            </div>
-          </div>
-        `;
-
-        container.querySelectorAll('.v-station-row').forEach(row => {
+        rowsContainer.querySelectorAll('.v-station-row').forEach(row => {
           row.addEventListener('click', () => {
             const gIdx = Number(row.getAttribute('data-station-idx'));
             openStationDetail(route, gIdx);
           });
         });
 
-        container.querySelectorAll('[data-train-id]').forEach(btn => {
-          btn.addEventListener('click', e => {
-            e.stopPropagation();
-            openTrainDetail(btn.getAttribute('data-train-id'));
-          });
+        // 열차 마커 재사용 & 좌표 갱신 (상행은 topPx 감소 = 위로 이동 ↑, 하행은 topPx 증가 = 아래로 이동 ↓)
+        const activeIds = new Set();
+        const arrowDir = isUp ? 'up' : 'down';
+        const dirClass = isUp ? 'dir-up' : 'dir-down';
+
+        visibleTrains.forEach(t => {
+          activeIds.add(t.id);
+          const offsetFromTop = topGlobalIdx - t.pos;
+          const clampedOffset = Math.max(-0.2, Math.min(stations.length - 0.8, offsetFromTop));
+          const topPx = (clampedOffset * rowH) + (rowH / 2);
+
+          let marker = trainLayer.querySelector(`.v-train-marker[data-marker-id="${CSS.escape ? CSS.escape(t.id) : t.id}"]`);
+          if (!marker) {
+            marker = document.createElement('div');
+            marker.className = 'v-train-marker';
+            marker.setAttribute('data-marker-id', t.id);
+            marker.style.top = `${topPx.toFixed(1)}px`;
+            marker.innerHTML = `
+              <button type="button" class="v-train-icon-btn ${dirClass} ${t.isExpress ? 'express' : ''}" data-train-id="${escapeHtml(t.id)}" aria-label="${escapeHtml(t.dest)} 열차 상세">
+                ${trainArrowSvg(arrowDir)}
+              </button>
+              <button type="button" class="v-train-pill ${t.isExpress ? 'express' : ''}" data-train-id="${escapeHtml(t.id)}">
+                <span class="v-train-pill-type">${t.isExpress ? '급행' : '일반'}</span>
+                <span class="v-train-pill-dest">${escapeHtml(t.dest)}</span>
+                <span class="v-train-pill-status">${escapeHtml(t.status)}</span>
+              </button>
+            `;
+            marker.querySelectorAll('[data-train-id]').forEach(btn => {
+              btn.addEventListener('click', e => {
+                e.stopPropagation();
+                openTrainDetail(btn.getAttribute('data-train-id'));
+              });
+            });
+            trainLayer.appendChild(marker);
+          } else {
+            marker.style.top = `${topPx.toFixed(1)}px`;
+            const statusEl = marker.querySelector('.v-train-pill-status');
+            if (statusEl) statusEl.textContent = t.status;
+          }
+        });
+
+        trainLayer.querySelectorAll('.v-train-marker').forEach(el => {
+          if (!activeIds.has(el.getAttribute('data-marker-id'))) {
+            el.remove();
+          }
         });
       }
 
@@ -3028,10 +3219,11 @@
               </div>
             </div>
             <div class="kv-card">
-              <div class="kv-label">${escapeHtml(route.end)}역 도착</div>
-              <div class="kv-value">
-                ${endEta === null ? '통과 완료' : escapeHtml(formatEta(endEta, train.status))}
+              <div class="kv-label">${escapeHtml(route.end)}역 도착 예상</div>
+              <div class="kv-value" style="color:var(--line-color);">
+                ${endEta === null ? '통과 완료' : `약 ${formatClockHHMM(endEta)} 도착`}
               </div>
+              ${endEta === null ? '' : `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${formatTotalRemainingText(endEta)}</div>`}
             </div>
           </div>
           <button type="button" class="primary-btn" data-close-sheet>닫기</button>
@@ -3230,7 +3422,7 @@
         icon.classList.add('spin');
 
         const route = getCurrentRoute();
-        if (state.settings.mode === 'live' && state.settings.apiKey && route) {
+        if (state.settings.mode === 'live' && route) {
           const ok = await fetchRealTimeData(route);
           if (showFeedback) {
             showToast(ok ? '실시간 API 정보를 업데이트했습니다.' : 'API 호출 실패로 데모 모드로 전환했습니다.');
@@ -3281,7 +3473,7 @@
         state.liveArrivals = null;
         saveRoutes();
         renderAll();
-        if (state.settings.mode === 'live' && state.settings.apiKey) {
+        if (state.settings.mode === 'live') {
           refreshNow(false);
         }
       }
@@ -3389,12 +3581,9 @@
 
         document.getElementById('modeLiveBtn').addEventListener('click', async () => {
           const inputKey = document.getElementById('apiKeyInput').value.trim();
-          if (!inputKey) {
-            showToast('먼저 서울 열린데이터광장 인증키를 입력해 주세요.');
-            document.getElementById('apiKeyInput').focus();
-            return;
+          if (inputKey) {
+            state.settings.apiKey = inputKey;
           }
-          state.settings.apiKey = inputKey;
           state.settings.mode = 'live';
           saveSettings();
           syncSettingsUI();
@@ -3494,7 +3683,7 @@
         renderAll();
         startTimers();
 
-        if (state.settings.mode === 'live' && state.settings.apiKey) {
+        if (state.settings.mode === 'live') {
           refreshNow(false);
         }
       }
