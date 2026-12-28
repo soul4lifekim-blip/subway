@@ -230,6 +230,39 @@
       color: var(--line-color);
     }
 
+    .header-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: #FFFFFF;
+      color: var(--line-color);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
     .spin {
       animation: spin 0.7s linear infinite;
     }
@@ -1869,11 +1902,7 @@
               <path d="M16 18l2 3"/>
             </svg>
           </span>
-          <span class="brand-title">지하철 출퇴근</span>
-          <button type="button" class="mode-badge demo" id="modeBadge" title="데이터 모드 설정 열기">
-            <span class="mode-dot"></span>
-            <span id="modeBadgeText">데모 모드</span>
-          </button>
+          <span class="brand-title" id="brandTitleText">지하철 출퇴근</span>
         </div>
 
         <div class="header-actions">
@@ -1896,6 +1925,17 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
+        </div>
+      </div>
+      <div class="header-sub">
+        <button type="button" class="mode-badge demo" id="modeBadge" title="데이터 모드 설정 열기">
+          <span class="mode-dot"></span>
+          <span id="modeBadgeText">데모 모드</span>
+        </button>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="ko">KO</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
         </div>
       </div>
     </header>
@@ -1921,8 +1961,8 @@
           </svg>
         </span>
         <div class="pwa-tip-text">
-          <b>홈 화면에 추가</b>
-          <span>앱처럼 전체 화면으로 빠르게 열기</span>
+          <b id="pwaTipTitle">홈 화면에 추가</b>
+          <span id="pwaTipDesc">앱처럼 전체 화면으로 빠르게 열기</span>
         </div>
       </div>
       <div class="pwa-tip-actions">
@@ -2018,9 +2058,9 @@
       </section>
     </main>
 
-    <div class="footer-note">
+    <div class="footer-note" id="footerNote">
       데모 모드는 실제 운행 패턴을 기반으로 한 시뮬레이션입니다.<br>
-      서울 열린데이터광장 인증키를 설정하면 실시간 API 연동을 시도합니다.
+      Cloudflare Worker 프록시를 통해 실시간 API 연동을 지원합니다.
     </div>
   </div>
 
@@ -2117,7 +2157,16 @@
     </div>
 
     <div class="setting-box">
-      <p class="setting-box-title">데이터 모드</p>
+      <p class="setting-box-title" id="settingsLangTitle">언어 / Language / Язык</p>
+      <div class="interval-grid" style="grid-template-columns:repeat(3,1fr);">
+        <button type="button" class="interval-btn active" data-lang="ko">한국어</button>
+        <button type="button" class="interval-btn" data-lang="en">English</button>
+        <button type="button" class="interval-btn" data-lang="ru">Русский</button>
+      </div>
+    </div>
+
+    <div class="setting-box">
+      <p class="setting-box-title" id="settingsModeTitle">데이터 모드</p>
       <div class="dir-grid">
         <button type="button" class="dir-option active" id="modeDemoBtn">데모 모드 (시뮬레이션)</button>
         <button type="button" class="dir-option" id="modeLiveBtn">실시간 API 연동</button>
@@ -2240,6 +2289,652 @@
   <script>
     (function () {
       'use strict';
+
+      /* ---------------- 다국어 (KO / EN / RU) 사전 및 역명 로컬라이징 ---------------- */
+      const STATION_I18N = {
+        '평택': { en: 'Pyeongtaek', ru: 'Пхёнтхэк' },
+        '평택지제': { en: 'PyeongtaekJije', ru: 'Пхёнтхэк-Чидже' },
+        '서정리': { en: 'Seojeongni', ru: 'Соджонни' },
+        '송탄': { en: 'Songtan', ru: 'Сонтхан' },
+        '진위': { en: 'Jinwi', ru: 'Чинуи' },
+        '오산': { en: 'Osan', ru: 'Осан' },
+        '오산대': { en: 'Osan Univ.', ru: 'Ун-т Осан' },
+        '세마': { en: 'Sema', ru: 'Сема' },
+        '병점': { en: 'Byeongjeom', ru: 'Пёнджом' },
+        '세류': { en: 'Seryu', ru: 'Серю' },
+        '수원': { en: 'Suwon', ru: 'Сувон' },
+        '화서': { en: 'Hwaseo', ru: 'Хвасо' },
+        '성균관대': { en: 'Sungkyunkwan Univ.', ru: 'Ун-т Сонгюнгван' },
+        '의왕': { en: 'Uiwang', ru: 'Ыйван' },
+        '당정': { en: 'Dangjeong', ru: 'Танджон' },
+        '군포': { en: 'Gunpo', ru: 'Кунпхо' },
+        '금정': { en: 'Geumjeong', ru: 'Кымджон' },
+        '명학': { en: 'Myeonghak', ru: 'Мёнхак' },
+        '안양': { en: 'Anyang', ru: 'Анян' },
+        '관악': { en: 'Gwanak', ru: 'Кванак' },
+        '석수': { en: 'Seoksu', ru: 'Соксу' },
+        '금천구청': { en: 'Geumcheon-gu Office', ru: 'Мэрия Кымчхон' },
+        '독산': { en: 'Doksan', ru: 'Токсан' },
+        '가산디지털단지': { en: 'Gasan Digital Complex', ru: 'Касан Диджитал' },
+        '구로': { en: 'Guro', ru: 'Куро' },
+        '신도림': { en: 'Sindorim', ru: 'Синдорим' },
+        '영등포': { en: 'Yeongdeungpo', ru: 'Ёндынпхо' },
+        '신길': { en: 'Singil', ru: 'Сингиль' },
+        '대방': { en: 'Daebang', ru: 'Тэбан' },
+        '노량진': { en: 'Noryangjin', ru: 'Норянджин' },
+        '용산': { en: 'Yongsan', ru: 'Ёнсан' },
+        '남영': { en: 'Namyeong', ru: 'Намён' },
+        '서울역': { en: 'Seoul Station', ru: 'Вокзал Сеул' },
+        '산본': { en: 'Sanbon', ru: 'Санбон' },
+        '범계': { en: 'Beomgye', ru: 'Помге' },
+        '평촌': { en: 'Pyeongchon', ru: 'Пхёнчхон' },
+        '인덕원': { en: 'Indeogwon', ru: 'Индогвон' },
+        '정부과천청사': { en: 'Gov. Complex Gwacheon', ru: 'Прав. комплекс Квачхон' },
+        '과천': { en: 'Gwacheon', ru: 'Квачхон' },
+        '대공원': { en: 'Seoul Grand Park', ru: 'Большой парк' },
+        '경마공원': { en: 'Seoul Racecourse Park', ru: 'Ипподром' },
+        '선바위': { en: 'Seonbawi', ru: 'Сонбави' },
+        '남태령': { en: 'Namtaeryeong', ru: 'Намтхэрён' },
+        '사당': { en: 'Sadang', ru: 'Садан' },
+        '총신대입구(이수)': { en: 'Chongshin Univ. (Isu)', ru: 'Ису (Ун-т Чхонсин)' },
+        '동작': { en: 'Dongjak', ru: 'Тонджак' },
+        '이촌': { en: 'Ichon', ru: 'Ичхон' },
+        '신용산': { en: 'Sinyongsan', ru: 'Синёнсан' },
+        '삼각지': { en: 'Samgakji', ru: 'Самгакчи' },
+        '고색': { en: 'Gosaek', ru: 'Косэк' },
+        '매교': { en: 'Maegyo', ru: 'Мэгё' },
+        '수원시청': { en: 'Suwon City Hall', ru: 'Мэрия Сувона' },
+        '매탄권선': { en: 'MaetanGwonseon', ru: 'Мэтхан-Квонсон' },
+        '망포': { en: 'Mangpo', ru: 'Манпхо' },
+        '영통': { en: 'Yeongtong', ru: 'Ёнтхон' },
+        '청명': { en: 'Cheongmyeong', ru: 'Чхонмён' },
+        '상갈': { en: 'Sanggal', ru: 'Сангаль' },
+        '기흥': { en: 'Giheung', ru: 'Кихин' },
+        '신갈': { en: 'Singal', ru: 'Сингаль' },
+        '구성': { en: 'Guseong', ru: 'Кусон' },
+        '죽전': { en: 'Jukjeon', ru: 'Чукджон' },
+        '오리': { en: 'Ori', ru: 'Ори' },
+        '미금': { en: 'Migeum', ru: 'Мигым' },
+        '정자': { en: 'Jeongja', ru: 'Чонджа' },
+        '서현': { en: 'Seohyeon', ru: 'Сохён' },
+        '야탑': { en: 'Yatap', ru: 'Ятхап' },
+        '모란': { en: 'Moran', ru: 'Моран' },
+        '선릉': { en: 'Seolleung', ru: 'Соллын' },
+        '왕십리': { en: 'Wangsimni', ru: 'Вансимни' },
+        '광교': { en: 'Gwanggyo', ru: 'Квангё' },
+        '광교중앙': { en: 'Gwanggyo Jungang', ru: 'Квангё Чунан' },
+        '상현': { en: 'Sanghyeon', ru: 'Санхён' },
+        '성복': { en: 'Seongbok', ru: 'Сонбок' },
+        '수지구청': { en: 'Suji-gu Office', ru: 'Мэрия Суджи' },
+        '동천': { en: 'Dongcheon', ru: 'Тончхон' },
+        '판교': { en: 'Pangyo', ru: 'Пхангё' },
+        '청계산입구': { en: 'Cheonggyesan', ru: 'Чхонгесан' },
+        '양재시민의숲': { en: "Yangjae Citizen's Forest", ru: 'Лес Янджэ' },
+        '양재': { en: 'Yangjae', ru: 'Янджэ' },
+        '강남': { en: 'Gangnam', ru: 'Каннам' },
+        '신논현': { en: 'Sinnonhyeon', ru: 'Синнонхён' },
+        '논현': { en: 'Nonhyeon', ru: 'Нонхён' },
+        '신사': { en: 'Sinsa', ru: 'Синса' },
+        '청량리': { en: 'Cheongnyangni', ru: 'Чхоннянни' },
+        '광운대': { en: 'Kwangwoon Univ.', ru: 'Ун-т Кванун' },
+        '천안': { en: 'Cheonan', ru: 'Чхонан' },
+        '신창': { en: 'Sinchang', ru: 'Синчхан' },
+        '당고개': { en: 'Danggogae', ru: 'Тангогэ' },
+        '불암산': { en: 'Buramsan', ru: 'Пурамсан' },
+        '노원': { en: 'Nowon', ru: 'Новон' },
+        '오이도': { en: 'Oido', ru: 'Оидо' },
+        '안산': { en: 'Ansan', ru: 'Ансан' },
+        '인천': { en: 'Incheon', ru: 'Инчхон' }
+      };
+
+      const LINE_I18N = {
+        '1호선': { en: 'Line 1', ru: 'Линия 1' },
+        '2호선': { en: 'Line 2', ru: 'Линия 2' },
+        '3호선': { en: 'Line 3', ru: 'Линия 3' },
+        '4호선': { en: 'Line 4', ru: 'Линия 4' },
+        '5호선': { en: 'Line 5', ru: 'Линия 5' },
+        '7호선': { en: 'Line 7', ru: 'Линия 7' },
+        '9호선': { en: 'Line 9', ru: 'Линия 9' },
+        '수인분당선': { en: 'Suin-Bundang', ru: 'Суин-Пундан' },
+        '수인분당': { en: 'Suin-Bundang', ru: 'Суин-Пундан' },
+        '신분당선': { en: 'Shinbundang', ru: 'Синпундан' },
+        '신분당': { en: 'Shinbundang', ru: 'Синпундан' },
+        '경의중앙': { en: 'Gyeongui-Jungang', ru: 'Кёнъи-Чунан' },
+        '공항철도': { en: 'AREX', ru: 'AREX' }
+      };
+
+      const DEFAULT_ROUTE_NAMES_I18N = {
+        'route-osan-yongsan-up': {
+          ko: '출근: 1호선 오산 → 용산 (상행)',
+          en: 'Commute: Line 1 Osan → Yongsan (Up)',
+          ru: 'На работу: Линия 1 Осан → Ёнсан (Вверх)'
+        },
+        'route-yongsan-osan-down': {
+          ko: '퇴근: 1호선 용산 → 오산 (하행)',
+          en: 'Return: Line 1 Yongsan → Osan (Down)',
+          ru: 'Домой: Линия 1 Ёнсан → Осан (Вниз)'
+        },
+        'route-osan-suwon-up': {
+          ko: '출근: 1호선 오산 → 수원 (상행)',
+          en: 'Commute: Line 1 Osan → Suwon (Up)',
+          ru: 'На работу: Линия 1 Осан → Сувон (Вверх)'
+        }
+      };
+
+      const I18N = {
+        ko: {
+          pageTitle: '지하철 출퇴근 - 실시간 열차 위치',
+          appTitle: '지하철 출퇴근',
+          demoMode: '데모 모드',
+          liveMode: '실시간 API',
+          manual: '수동',
+          secUnit: '초',
+          minUnit: '분',
+          pwaTitle: '홈 화면에 추가',
+          pwaDesc: '앱처럼 전체 화면으로 빠르게 열기',
+          pwaBtn: '방법 보기',
+          savedRoutes: n => `저장된 경로 ${n}개`,
+          addRoute: '경로 추가',
+          newRouteChip: '새 경로',
+          edit: '수정',
+          delete: '삭제',
+          close: '닫기',
+          cancel: '취소',
+          confirm: '확인',
+          save: '저장하기',
+          up: '상행',
+          down: '하행',
+          express: '급행',
+          local: '일반',
+          expressTrain: '급행 열차',
+          localTrain: '일반 열차',
+          expressStop: '급행 정차역',
+          localStop: '일반 정차역',
+          noTransfer: '환승 노선 없음',
+          filterAll: '전체',
+          filterExpress: '급행만',
+          filterLocal: '일반만',
+          viewVertical: '세로',
+          viewHorizontal: '가로',
+          legendLocal: '일반',
+          legendExpress: '급행 정차/열차',
+          legendHint: '역·열차 터치 시 상세',
+          stopsMove: n => `${n}개 역 이동`,
+          walkLabel: w => `역까지 이동 ${w}분`,
+          walkBufferSub: b => `여유 버퍼 ${b}분 포함 출발 시각 계산`,
+          nextCatchTitle: '지금 기준 다음 탑승 가능',
+          nextCatchMeta: (w, b) => `역까지 ${w}분 + 여유 ${b}분`,
+          nextCatchEmpty: '현재 조회된 열차는 모두 출발 시간이 지났습니다.',
+          leaveNow: '지금 출발!',
+          leaveImpossible: '탑승 불가',
+          leaveLater: m => `${m}분 뒤 출발`,
+          leaveDetailImpossible: w => `역까지 ${w}분 소요 · 이번 열차 놓침`,
+          leaveDetailNow: (clock, slack) => slack === 0 ? '지금 바로 출발' : `${clock} 출발 · ${slack}분 여유`,
+          leaveDetailLater: (clock, m) => `${clock} 출발 · ${m}분 뒤 출발`,
+          destEtaBar: (end, clock) => `도착역(${end}) 약 ${clock} 도착`,
+          destEtaRemain: m => m >= 60 ? (m % 60 > 0 ? `총 ${Math.floor(m / 60)}시간 ${m % 60}분 남음` : `총 ${Math.floor(m / 60)}시간 남음`) : `총 ${m}분 남음`,
+          arrivalHead: (st, dir) => `${st}역 (${dir}) 접근 열차`,
+          updatedAt: t => `${t} 기준`,
+          emptyArrival: '현재 필터 조건에 맞는 접근 열차가 없습니다.',
+          thisTrain: '이번 열차',
+          stopsBefore: n => `${n}역 전`,
+          collapse: '목록 접기',
+          expandMore: n => `접근 열차 더 보기 (총 ${n}대)`,
+          arrivingSoon: '곧 도착',
+          departedPrev: '전역 출발',
+          etaMinSec: (m, s) => `${m}분 ${s}초 후`,
+          etaMin: m => `${m}분 후 도착`,
+          statusArrive: '도착',
+          statusEnter: '진입',
+          statusDepart: '출발',
+          statusRun: '운행',
+          posArrive: st => `${st}역 도착`,
+          posEnter: st => `${st}역 진입 중`,
+          posDepart: st => `${st}역 출발`,
+          orderStart: '출발',
+          orderEnd: '도착',
+          orderApproach: '접근',
+          approachRange: '접근 구간',
+          dirFlowUp: (s, e) => `${e}(상단) ← ${s}(하단) · 위로 이동`,
+          dirFlowDown: (s, e) => `${s}(상단) → ${e}(하단) · 아래로 이동`,
+          footerHtml: '데모 모드는 실제 운행 패턴을 기반으로 한 시뮬레이션입니다.<br>Cloudflare Worker 프록시를 통해 실시간 API 연동을 지원합니다.',
+          fallbackNotice: '실시간 API 직접 호출에 실패했습니다(CORS 또는 네트워크·인증키 제한). 현재 데모 모드로 안전하게 표시 중입니다.',
+          fallbackStrong: '연동 안내',
+          trainNoLabel: no => `${no}열차`,
+          nextCatchSubLine: (s, sClock, e, eClock) => `${s} ${sClock} 도착 → 도착역(${e}) 약 ${eClock} 도착`,
+          detailCurrentPos: '현재 위치',
+          detailCongestion: '예상 혼잡도',
+          detailStartEta: st => `${st}역 도착`,
+          detailEndEta: st => `${st}역 도착 예상`,
+          detailPassed: '통과 완료',
+          detailEstClock: c => `약 ${c} 도착`,
+          detailWalkRef: (w, d) => `역까지 ${w}분 기준: ${d}`,
+          detailApproachingTitle: d => `${d} 도착 예정 열차`,
+          congestionMap: { '여유': '여유', '보통': '보통', '혼잡': '혼잡', '정보 없음': '정보 없음' },
+          settingsTitle: '설정 및 데이터 연동',
+          settingsModeTitle: '데이터 모드',
+          modeDemoBtn: '데모 모드 (시뮬레이션)',
+          modeLiveBtn: '실시간 API 연동',
+          settingsRefreshTitle: '자동 새로고침 주기',
+          refreshOff: '꺼짐',
+          settingsSpeedTitle: '데모 시뮬레이션 속도',
+          speedNormal: '기본 (실제 감각)',
+          speedFast: '빠르게 (3배속)',
+          settingsPwaBtn: '홈 화면 추가 방법',
+          settingsResetBtn: '기본 경로 초기화',
+          routeAddTitle: '새 경로 추가',
+          routeEditTitle: '경로 수정',
+          routeNameLabel: '경로 이름',
+          routeNamePlaceholder: '비워두면 자동 생성 (예: 출근: 1호선 오산 → 수원)',
+          routeLineLabel: '노선 선택',
+          routeStartLabel: '출발역',
+          routeEndLabel: '도착역',
+          routeDirLabel: '운행 방향',
+          routeDirHint: '출발·도착역 순서에 따라 방향이 자동으로 맞춰집니다.',
+          routeWalkLabel: '역까지 이동 시간 (분)',
+          routeBufferLabel: '여유 버퍼',
+          modalDeleteRoute: '이 경로 삭제',
+          sameStationErr: '출발역과 도착역을 서로 다르게 선택해 주세요.',
+          toastUpdatedLive: '실시간 API 정보를 업데이트했습니다.',
+          toastFallbackDemo: 'API 호출 실패로 데모 모드로 전환했습니다.',
+          toastUpdatedDemo: '시뮬레이션 위치를 업데이트했습니다.',
+          toastAutoOff: '자동 새로고침을 껐습니다.',
+          toastAutoOn: s => `${s}초 자동 새로고침을 켰습니다.`,
+          toastRouteSaved: '새 경로를 추가했습니다.',
+          toastRouteEdited: '경로를 수정했습니다.',
+          toastRouteDeleted: '경로를 삭제했습니다.',
+          toastMinRoute: '최소 1개의 경로는 유지해야 합니다.',
+          toastDemoMode: '데모 모드(시뮬레이션)로 전환했습니다.',
+          toastResetDone: '기본 경로로 초기화했습니다.',
+          toastSpeedNormal: '시뮬레이션 속도를 기본으로 설정했습니다.',
+          toastSpeedFast: '시뮬레이션 속도를 3배속으로 설정했습니다.',
+          confirmDeleteTitle: '경로 삭제',
+          confirmDeleteMsg: n => `‘${n}’ 경로를 저장 목록에서 삭제할까요?`,
+          confirmResetTitle: '기본 경로 초기화',
+          confirmResetMsg: '저장된 모든 경로를 오산·수원·용산 기본 출퇴근 경로로 되돌릴까요?',
+          resetBtnText: '초기화'
+        },
+        en: {
+          pageTitle: 'Seoul Subway Commute - Live Train Tracker',
+          appTitle: 'Subway Commute',
+          demoMode: 'Demo Mode',
+          liveMode: 'Live API',
+          manual: 'Manual',
+          secUnit: 's',
+          minUnit: 'm',
+          pwaTitle: 'Add to Home Screen',
+          pwaDesc: 'Open quickly in full-screen app mode',
+          pwaBtn: 'How to',
+          savedRoutes: n => `Saved Routes (${n})`,
+          addRoute: 'Add Route',
+          newRouteChip: 'New Route',
+          edit: 'Edit',
+          delete: 'Delete',
+          close: 'Close',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          save: 'Save Route',
+          up: 'Northbound (Up)',
+          down: 'Southbound (Down)',
+          express: 'Express',
+          local: 'Local',
+          expressTrain: 'Express Train',
+          localTrain: 'Local Train',
+          expressStop: 'Express Stop',
+          localStop: 'Local Stop',
+          noTransfer: 'No transfers',
+          filterAll: 'All',
+          filterExpress: 'Express',
+          filterLocal: 'Local',
+          viewVertical: 'Vertical',
+          viewHorizontal: 'Horizontal',
+          legendLocal: 'Local',
+          legendExpress: 'Express Stop / Train',
+          legendHint: 'Tap station or train',
+          stopsMove: n => `${n} stops`,
+          walkLabel: w => `Walk to station ${w} min`,
+          walkBufferSub: b => `Leave-by time includes ${b} min buffer`,
+          nextCatchTitle: 'Next Catchable Train',
+          nextCatchMeta: (w, b) => `Walk ${w}m + buffer ${b}m`,
+          nextCatchEmpty: 'All approaching trains have passed leave-by time.',
+          leaveNow: 'Leave now!',
+          leaveImpossible: 'Missed',
+          leaveLater: m => `Leave in ${m}m`,
+          leaveDetailImpossible: w => `${w}m walk · cannot catch`,
+          leaveDetailNow: (clock, slack) => slack === 0 ? 'Leave right now' : `Leave ${clock} · ${slack}m left`,
+          leaveDetailLater: (clock, m) => `Leave ${clock} · in ${m} min`,
+          destEtaBar: (end, clock) => `Arrives ${end} ~${clock}`,
+          destEtaRemain: m => m >= 60 ? (m % 60 > 0 ? `${Math.floor(m / 60)}h ${m % 60}m total` : `${Math.floor(m / 60)}h total`) : `${m}m total`,
+          arrivalHead: (st, dir) => `${st} · ${dir}`,
+          updatedAt: t => `Updated ${t}`,
+          emptyArrival: 'No approaching trains match the current filter.',
+          thisTrain: 'Next train',
+          stopsBefore: n => `${n} stops away`,
+          collapse: 'Show less',
+          expandMore: n => `Show all approaching (${n} trains)`,
+          arrivingSoon: 'Arriving',
+          departedPrev: 'Prev. departed',
+          etaMinSec: (m, s) => `in ${m}m ${s}s`,
+          etaMin: m => `in ${m} min`,
+          statusArrive: 'Arrived',
+          statusEnter: 'Entering',
+          statusDepart: 'Departed',
+          statusRun: 'Moving',
+          posArrive: st => `At ${st}`,
+          posEnter: st => `Entering ${st}`,
+          posDepart: st => `Left ${st}`,
+          orderStart: 'Start',
+          orderEnd: 'End',
+          orderApproach: 'Appr.',
+          approachRange: 'Approach',
+          dirFlowUp: (s, e) => `${e} (Top) ← ${s} (Bottom) · Moving Up`,
+          dirFlowDown: (s, e) => `${s} (Top) → ${e} (Bottom) · Moving Down`,
+          footerHtml: 'Demo mode simulates real train patterns.<br>Live API runs through your Cloudflare Worker proxy.',
+          fallbackNotice: 'Unable to reach live API (network/key restriction). Showing Demo Mode fallback.',
+          fallbackStrong: 'Notice',
+          trainNoLabel: no => `Train ${no}`,
+          nextCatchSubLine: (s, sClock, e, eClock) => `${s} ${sClock} → ${e} ~${eClock}`,
+          detailCurrentPos: 'Current Position',
+          detailCongestion: 'Est. Crowding',
+          detailStartEta: st => `Arrival at ${st}`,
+          detailEndEta: st => `Est. Arrival at ${st}`,
+          detailPassed: 'Passed',
+          detailEstClock: c => `~${c}`,
+          detailWalkRef: (w, d) => `Walk ${w}m: ${d}`,
+          detailApproachingTitle: d => `Upcoming ${d} trains`,
+          congestionMap: { '여유': 'Low', '보통': 'Normal', '혼잡': 'Crowded', '정보 없음': 'N/A' },
+          settingsTitle: 'Settings & Data Source',
+          settingsModeTitle: 'Data Mode',
+          modeDemoBtn: 'Demo Mode (Simulation)',
+          modeLiveBtn: 'Live API Proxy',
+          settingsRefreshTitle: 'Auto-Refresh Interval',
+          refreshOff: 'Off',
+          settingsSpeedTitle: 'Demo Simulation Speed',
+          speedNormal: 'Normal (1x)',
+          speedFast: 'Fast (3x)',
+          settingsPwaBtn: 'Add to Home Screen',
+          settingsResetBtn: 'Reset Default Routes',
+          routeAddTitle: 'Add Route',
+          routeEditTitle: 'Edit Route',
+          routeNameLabel: 'Route Name',
+          routeNamePlaceholder: 'Leave blank to auto-name',
+          routeLineLabel: 'Select Line',
+          routeStartLabel: 'Departure Station',
+          routeEndLabel: 'Destination Station',
+          routeDirLabel: 'Direction',
+          routeDirHint: 'Direction auto-updates based on station order.',
+          routeWalkLabel: 'Walk to Station (min)',
+          routeBufferLabel: 'Buffer',
+          modalDeleteRoute: 'Delete This Route',
+          sameStationErr: 'Please choose different departure and destination stations.',
+          toastUpdatedLive: 'Updated live train data.',
+          toastFallbackDemo: 'Live API failed. Switched to Demo Mode.',
+          toastUpdatedDemo: 'Simulation positions updated.',
+          toastAutoOff: 'Auto-refresh turned off.',
+          toastAutoOn: s => `Auto-refresh set to ${s}s.`,
+          toastRouteSaved: 'Added new route.',
+          toastRouteEdited: 'Updated route.',
+          toastRouteDeleted: 'Deleted route.',
+          toastMinRoute: 'Keep at least one saved route.',
+          toastDemoMode: 'Switched to Demo Mode.',
+          toastResetDone: 'Reset to default routes.',
+          toastSpeedNormal: 'Simulation speed set to Normal (1x).',
+          toastSpeedFast: 'Simulation speed set to Fast (3x).',
+          confirmDeleteTitle: 'Delete Route',
+          confirmDeleteMsg: n => `Delete '${n}' from saved routes?`,
+          confirmResetTitle: 'Reset Routes',
+          confirmResetMsg: 'Restore default Osan, Suwon, and Yongsan commute routes?',
+          resetBtnText: 'Reset'
+        },
+        ru: {
+          pageTitle: 'Метро Сеула - Поезда онлайн',
+          appTitle: 'Метро · Маршруты',
+          demoMode: 'Демо-режим',
+          liveMode: 'Онлайн API',
+          manual: 'Вручную',
+          secUnit: 'с',
+          minUnit: 'м',
+          pwaTitle: 'На экран «Домой»',
+          pwaDesc: 'Открывать как полноэкранное приложение',
+          pwaBtn: 'Инструкция',
+          savedRoutes: n => `Маршруты (${n})`,
+          addRoute: 'Добавить',
+          newRouteChip: 'Новый',
+          edit: 'Изменить',
+          delete: 'Удалить',
+          close: 'Закрыть',
+          cancel: 'Отмена',
+          confirm: 'ОК',
+          save: 'Сохранить',
+          up: 'На север (Вверх)',
+          down: 'На юг (Вниз)',
+          express: 'Экспресс',
+          local: 'Обычный',
+          expressTrain: 'Экспресс',
+          localTrain: 'Обычный поезд',
+          expressStop: 'Остановка экспресса',
+          localStop: 'Обычная станция',
+          noTransfer: 'Без пересадок',
+          filterAll: 'Все',
+          filterExpress: 'Экспресс',
+          filterLocal: 'Обычные',
+          viewVertical: 'Вертик.',
+          viewHorizontal: 'Гориз.',
+          legendLocal: 'Обычный',
+          legendExpress: 'Экспресс',
+          legendHint: 'Нажмите на станцию/поезд',
+          stopsMove: n => `${n} станц.`,
+          walkLabel: w => `До станции ${w} мин`,
+          walkBufferSub: b => `Расчет выхода с запасом ${b} мин`,
+          nextCatchTitle: 'Ближайший поезд',
+          nextCatchMeta: (w, b) => `Пешком ${w}м + запас ${b}м`,
+          nextCatchEmpty: 'На все ближайшие поезда выйти уже не успеть.',
+          leaveNow: 'Выходить сейчас!',
+          leaveImpossible: 'Не успеть',
+          leaveLater: m => `Выход через ${m}м`,
+          leaveDetailImpossible: w => `Идти ${w}м · поезд не успеть`,
+          leaveDetailNow: (clock, slack) => slack === 0 ? 'Выходите прямо сейчас' : `Выход в ${clock} · запас ${slack}м`,
+          leaveDetailLater: (clock, m) => `Выход в ${clock} · через ${m} мин`,
+          destEtaBar: (end, clock) => `Прибытие (${end}) ~${clock}`,
+          destEtaRemain: m => m >= 60 ? (m % 60 > 0 ? `всего ${Math.floor(m / 60)}ч ${m % 60}м` : `всего ${Math.floor(m / 60)}ч`) : `всего ${m} мин`,
+          arrivalHead: (st, dir) => `${st} · ${dir}`,
+          updatedAt: t => `Обновлено ${t}`,
+          emptyArrival: 'Нет подходящих поездов по фильтру.',
+          thisTrain: 'Этот поезд',
+          stopsBefore: n => `через ${n} ст.`,
+          collapse: 'Свернуть',
+          expandMore: n => `Показать все поезда (${n})`,
+          arrivingSoon: 'Прибывает',
+          departedPrev: 'Вышел с пред.',
+          etaMinSec: (m, s) => `через ${m}м ${s}с`,
+          etaMin: m => `через ${m} мин`,
+          statusArrive: 'На станции',
+          statusEnter: 'Подходит',
+          statusDepart: 'Отправился',
+          statusRun: 'В пути',
+          posArrive: st => `На ст. ${st}`,
+          posEnter: st => `Подходит к ${st}`,
+          posDepart: st => `Вышел из ${st}`,
+          orderStart: 'Старт',
+          orderEnd: 'Финиш',
+          orderApproach: 'Подх.',
+          approachRange: 'Подход',
+          dirFlowUp: (s, e) => `${e} (Вверху) ← ${s} (Внизу) · Движение вверх`,
+          dirFlowDown: (s, e) => `${s} (Вверху) → ${e} (Внизу) · Движение вниз`,
+          footerHtml: 'Демо-режим имитирует реальное движение.<br>Онлайн API работает через Cloudflare Worker прокси.',
+          fallbackNotice: 'Не удалось получить онлайн API (сеть или ключ). Включен демо-режим.',
+          fallbackStrong: 'Инфо',
+          trainNoLabel: no => `Поезд ${no}`,
+          nextCatchSubLine: (s, sClock, e, eClock) => `${s} ${sClock} → ${e} ~${eClock}`,
+          detailCurrentPos: 'Текущая позиция',
+          detailCongestion: 'Загруженность',
+          detailStartEta: st => `Прибытие на ${st}`,
+          detailEndEta: st => `Ожид. на ${st}`,
+          detailPassed: 'Прошел',
+          detailEstClock: c => `~${c}`,
+          detailWalkRef: (w, d) => `Пешком ${w}м: ${d}`,
+          detailApproachingTitle: d => `Ближайшие поезда (${d})`,
+          congestionMap: { '여유': 'Свободно', '보통': 'Средне', '혼잡': 'Плотно', '정보 없음': 'Нет данных' },
+          settingsTitle: 'Настройки и данные',
+          settingsModeTitle: 'Режим данных',
+          modeDemoBtn: 'Демо-режим (симуляция)',
+          modeLiveBtn: 'Онлайн API прокси',
+          settingsRefreshTitle: 'Автообновление',
+          refreshOff: 'Выкл',
+          settingsSpeedTitle: 'Скорость симуляции',
+          speedNormal: 'Обычная (1x)',
+          speedFast: 'Быстрая (3x)',
+          settingsPwaBtn: 'На экран «Домой»',
+          settingsResetBtn: 'Сбросить маршруты',
+          routeAddTitle: 'Новый маршрут',
+          routeEditTitle: 'Изменить маршрут',
+          routeNameLabel: 'Название',
+          routeNamePlaceholder: 'Оставьте пустым для автоимени',
+          routeLineLabel: 'Выберите линию',
+          routeStartLabel: 'Станция посадки',
+          routeEndLabel: 'Станция назначения',
+          routeDirLabel: 'Направление',
+          routeDirHint: 'Направление задается автоматически по порядку станций.',
+          routeWalkLabel: 'Путь до станции (мин)',
+          routeBufferLabel: 'Запас',
+          modalDeleteRoute: 'Удалить маршрут',
+          sameStationErr: 'Выберите разные станции отправления и назначения.',
+          toastUpdatedLive: 'Онлайн данные обновлены.',
+          toastFallbackDemo: 'Ошибка API. Включен демо-режим.',
+          toastUpdatedDemo: 'Позиции симуляции обновлены.',
+          toastAutoOff: 'Автообновление выключено.',
+          toastAutoOn: s => `Автообновление: каждые ${s}с.`,
+          toastRouteSaved: 'Маршрут добавлен.',
+          toastRouteEdited: 'Маршрут обновлен.',
+          toastRouteDeleted: 'Маршрут удален.',
+          toastMinRoute: 'Должен остаться минимум 1 маршрут.',
+          toastDemoMode: 'Включен демо-режим.',
+          toastResetDone: 'Восстановлены маршруты по умолчанию.',
+          toastSpeedNormal: 'Скорость симуляции: обычная (1x).',
+          toastSpeedFast: 'Скорость симуляции: быстрая (3x).',
+          confirmDeleteTitle: 'Удалить маршрут',
+          confirmDeleteMsg: n => `Удалить маршрут «${n}»?`,
+          confirmResetTitle: 'Сброс маршрутов',
+          confirmResetMsg: 'Восстановить базовые маршруты Осан, Сувон и Ёнсан?',
+          resetBtnText: 'Сбросить'
+        }
+      };
+
+      function getLang() {
+        return (state.settings && I18N[state.settings.lang]) ? state.settings.lang : 'ko';
+      }
+
+      function tr(key) {
+        const lang = getLang();
+        const val = I18N[lang][key];
+        return val !== undefined ? val : I18N.ko[key];
+      }
+
+      function formatStationName(koName, includeKo = true) {
+        const lang = getLang();
+        if (lang === 'ko') return koName;
+        const entry = STATION_I18N[koName];
+        if (!entry) return koName;
+        const local = entry[lang] || koName;
+        return includeKo ? `${local} (${koName})` : local;
+      }
+
+      function formatLineName(lineName) {
+        const lang = getLang();
+        if (lang === 'ko') return lineName;
+        const entry = LINE_I18N[lineName];
+        return entry ? entry[lang] : lineName;
+      }
+
+      function formatDest(koDest) {
+        const lang = getLang();
+        if (lang === 'ko') return koDest;
+        const clean = String(koDest || '').replace(/행$/, '');
+        if (clean === '상행') return lang === 'en' ? 'Northbound' : 'На север';
+        if (clean === '하행') return lang === 'en' ? 'Southbound' : 'На юг';
+        const loc = formatStationName(clean, false);
+        return lang === 'en' ? `To ${loc}` : `До ${loc}`;
+      }
+
+      function formatStatus(koStatus) {
+        const map = { '도착': 'statusArrive', '진입': 'statusEnter', '출발': 'statusDepart', '운행': 'statusRun' };
+        return tr(map[koStatus] || 'statusRun');
+      }
+
+      function formatRouteDisplayName(route) {
+        const lang = getLang();
+        const preset = DEFAULT_ROUTE_NAMES_I18N[route.id];
+        if (preset && route.name === preset.ko) {
+          return preset[lang] || route.name;
+        }
+        return route.name;
+      }
+
+      function applyStaticTranslations() {
+        const lang = getLang();
+        document.documentElement.lang = lang;
+        document.title = tr('pageTitle');
+        document.getElementById('brandTitleText').textContent = tr('appTitle');
+        document.getElementById('pwaTipTitle').textContent = tr('pwaTitle');
+        document.getElementById('pwaTipDesc').textContent = tr('pwaDesc');
+        document.getElementById('openPwaGuideBtn').textContent = tr('pwaBtn');
+        document.getElementById('editRouteBtn').textContent = tr('edit');
+        document.getElementById('deleteRouteBtn').textContent = tr('delete');
+        document.getElementById('footerNote').innerHTML = tr('footerHtml');
+
+        document.querySelectorAll('[data-lang]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+
+        // Filter & view buttons
+        document.querySelectorAll('[data-filter]').forEach(btn => {
+          const f = btn.getAttribute('data-filter');
+          btn.textContent = f === 'all' ? tr('filterAll') : (f === 'express' ? tr('filterExpress') : tr('filterLocal'));
+        });
+        document.querySelectorAll('[data-view]').forEach(btn => {
+          const v = btn.getAttribute('data-view');
+          btn.textContent = v === 'vertical' ? tr('viewVertical') : tr('viewHorizontal');
+        });
+
+        // Legend & head add route
+        const legendItems = document.querySelectorAll('.legend-items .legend-item');
+        if (legendItems[0]) legendItems[0].innerHTML = `<span class="legend-dot" id="legendLocalDot"></span>${escapeHtml(tr('legendLocal'))}`;
+        if (legendItems[1]) legendItems[1].innerHTML = `<span class="legend-dot express"></span>${escapeHtml(tr('legendExpress'))}`;
+        const legendHint = document.querySelector('.track-legend > span');
+        if (legendHint) legendHint.textContent = tr('legendHint');
+
+        const addHeadBtn = document.getElementById('addRouteHeadBtn');
+        if (addHeadBtn) {
+          addHeadBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${escapeHtml(tr('addRoute'))}`;
+        }
+
+        // Settings sheet labels
+        document.getElementById('settingsSheetTitle').textContent = tr('settingsTitle');
+        document.getElementById('settingsModeTitle').textContent = tr('settingsModeTitle');
+        document.getElementById('modeDemoBtn').textContent = tr('modeDemoBtn');
+        document.getElementById('modeLiveBtn').textContent = tr('modeLiveBtn');
+        document.getElementById('settingsPwaBtn').textContent = tr('settingsPwaBtn');
+        document.getElementById('resetRoutesBtn').textContent = tr('settingsResetBtn');
+        document.getElementById('speedNormalBtn').textContent = tr('speedNormal');
+        document.getElementById('speedFastBtn').textContent = tr('speedFast');
+        document.querySelectorAll('#intervalGrid .interval-btn').forEach(btn => {
+          const sec = Number(btn.getAttribute('data-sec'));
+          btn.textContent = sec === 0 ? tr('refreshOff') : `${sec}${tr('secUnit')}`;
+        });
+
+        // Route sheet labels
+        document.getElementById('routeNameInput').placeholder = tr('routeNamePlaceholder');
+        document.getElementById('dirUpBtn').textContent = tr('up');
+        document.getElementById('dirDownBtn').textContent = tr('down');
+        document.getElementById('directionHint').textContent = tr('routeDirHint');
+        document.getElementById('saveRouteBtn').textContent = tr('save');
+        document.getElementById('modalDeleteRouteBtn').textContent = tr('modalDeleteRoute');
+        document.querySelector('label[for="routeNameInput"]').textContent = tr('routeNameLabel');
+        document.querySelector('label[for="startStationSelect"]').textContent = tr('routeStartLabel');
+        document.querySelector('label[for="endStationSelect"]').textContent = tr('routeEndLabel');
+        document.querySelector('label[for="routeWalkInput"]').textContent = tr('routeWalkLabel');
+        document.querySelector('label[for="routeBufferSelect"]').textContent = tr('routeBufferLabel');
+      }
 
       /* ---------------- 노선 및 역 데이터 (실제 수도권 전철 순서) ---------------- */
       const TRANSFER_COLORS = {
@@ -2439,7 +3134,8 @@
           mode: 'demo', // 'demo' | 'live'
           apiKey: '',
           refreshSec: 15,
-          demoSpeed: 1 // 1 | 3
+          demoSpeed: 1, // 1 | 3
+          lang: 'ko' // 'ko' | 'en' | 'ru'
         },
         activeDataSource: 'demo', // 현재 실제 화면에 표시 중인 데이터 출처
         fallbackNotice: '',
@@ -2849,12 +3545,7 @@
 
       function formatTotalRemainingText(totalSecFromNow) {
         const totalMin = Math.max(1, Math.round(Math.max(0, totalSecFromNow) / 60));
-        if (totalMin >= 60) {
-          const h = Math.floor(totalMin / 60);
-          const m = totalMin % 60;
-          return m > 0 ? `총 ${h}시간 ${m}분 남음` : `총 ${h}시간 남음`;
-        }
-        return `총 ${totalMin}분 남음`;
+        return tr('destEtaRemain')(totalMin);
       }
 
       function getRouteWalkMin(route) {
@@ -2880,8 +3571,8 @@
         if (arrivalAtStartSec < walkSec) {
           return {
             status: 'impossible',
-            badge: '탑승 불가',
-            detail: `역까지 ${walkMin}분 소요 · 이번 열차 놓침`,
+            badge: tr('leaveImpossible'),
+            detail: tr('leaveDetailImpossible')(walkMin),
             leaveClock,
             leaveSec
           };
@@ -2890,8 +3581,8 @@
           const slackMin = Math.max(0, Math.floor((arrivalAtStartSec - walkSec) / 60));
           return {
             status: 'now',
-            badge: '지금 출발!',
-            detail: slackMin === 0 ? `지금 바로 출발` : `${leaveClock} 출발 · ${slackMin}분 여유`,
+            badge: tr('leaveNow'),
+            detail: tr('leaveDetailNow')(leaveClock, slackMin),
             leaveClock,
             leaveSec
           };
@@ -2899,8 +3590,8 @@
         const leaveMin = Math.max(1, Math.round(leaveSec / 60));
         return {
           status: 'later',
-          badge: `${leaveMin}분 뒤 출발`,
-          detail: `${leaveClock} 출발 · ${leaveMin}분 뒤 출발`,
+          badge: tr('leaveLater')(leaveMin),
+          detail: tr('leaveDetailLater')(leaveClock, leaveMin),
           leaveClock,
           leaveSec
         };
@@ -2917,14 +3608,14 @@
       }
 
       function formatEta(sec, status) {
-        if (sec <= 15 || status === '도착') return '곧 도착';
-        if (sec <= 55) return '전역 출발';
+        if (sec <= 15 || status === '도착') return tr('arrivingSoon');
+        if (sec <= 55) return tr('departedPrev');
         const min = Math.floor(sec / 60);
         const rem = sec % 60;
         if (min >= 1 && min < 6 && rem >= 15) {
-          return `${min}분 ${rem}초 후`;
+          return tr('etaMinSec')(min, rem);
         }
-        return `${min}분 후 도착`;
+        return tr('etaMin')(min);
       }
 
       function getApproachingTrains(route, targetGlobalIdx) {
@@ -2955,26 +3646,26 @@
         const badgeText = document.getElementById('modeBadgeText');
         if (state.activeDataSource === 'live') {
           badge.className = 'mode-badge live';
-          badgeText.textContent = '실시간 API';
+          badgeText.textContent = tr('liveMode');
         } else {
           badge.className = 'mode-badge demo';
-          badgeText.textContent = '데모 모드';
+          badgeText.textContent = tr('demoMode');
         }
 
         const autoBtn = document.getElementById('autoRefreshBtn');
         const cdText = document.getElementById('countdownText');
         if (state.settings.refreshSec > 0) {
           autoBtn.classList.add('active');
-          cdText.textContent = `${state.countdown}초`;
+          cdText.textContent = `${state.countdown}${tr('secUnit')}`;
         } else {
           autoBtn.classList.remove('active');
-          cdText.textContent = '수동';
+          cdText.textContent = tr('manual');
         }
 
         const banner = document.getElementById('fallbackBanner');
         const bannerText = document.getElementById('fallbackBannerText');
         if (state.fallbackNotice) {
-          bannerText.innerHTML = `<strong>연동 안내</strong> ${escapeHtml(state.fallbackNotice)}`;
+          bannerText.innerHTML = `<strong>${escapeHtml(tr('fallbackStrong'))}</strong> ${escapeHtml(tr('fallbackNotice'))}`;
           banner.classList.remove('hidden');
         } else {
           banner.classList.add('hidden');
@@ -2984,20 +3675,20 @@
       function renderRoutesBar() {
         const container = document.getElementById('routesScroll');
         const countLabel = document.getElementById('routesCountLabel');
-        countLabel.textContent = `저장된 경로 ${state.routes.length}개`;
+        countLabel.textContent = tr('savedRoutes')(state.routes.length);
 
         const html = state.routes.map(route => {
           const meta = getLineMeta(route.line);
           const isSelected = route.id === state.selectedRouteId;
-          const dirText = route.direction === 'up' ? '상행' : '하행';
+          const dirText = route.direction === 'up' ? tr('up') : tr('down');
           return `
             <button type="button" class="route-chip ${isSelected ? 'selected' : ''}" data-route-id="${escapeHtml(route.id)}" style="--chip-color:${meta.color};">
               <div class="route-chip-meta">
-                <span class="line-pill" style="background:${meta.color};">${escapeHtml(route.line)}</span>
-                <span class="dir-label">${dirText}</span>
+                <span class="line-pill" style="background:${meta.color};">${escapeHtml(formatLineName(route.line))}</span>
+                <span class="dir-label">${escapeHtml(dirText)}</span>
               </div>
-              <div class="route-chip-name">${escapeHtml(route.name)}</div>
-              <div class="route-chip-sub">${escapeHtml(route.start)} → ${escapeHtml(route.end)}</div>
+              <div class="route-chip-name">${escapeHtml(formatRouteDisplayName(route))}</div>
+              <div class="route-chip-sub">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.end, false))}</div>
             </button>
           `;
         }).join('') + `
@@ -3005,7 +3696,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
               <path d="M12 5v14M5 12h14"/>
             </svg>
-            <span>새 경로</span>
+            <span>${escapeHtml(tr('newRouteChip'))}</span>
           </button>
         `;
 
@@ -3026,37 +3717,42 @@
         const route = getCurrentRoute();
         if (!route) return;
         const seg = getRouteSegment(route);
-        const dirText = route.direction === 'up' ? '상행' : '하행';
+        const dirText = route.direction === 'up' ? tr('up') : tr('down');
         const stopCount = Math.abs(seg.endIdx - seg.startIdx);
+        const startLabel = formatStationName(route.start, true);
+        const endLabel = formatStationName(route.end, true);
+        const startShort = formatStationName(route.start, false);
+        const endShort = formatStationName(route.end, false);
 
-        document.getElementById('activeRouteName').textContent = route.name;
+        document.getElementById('activeRouteName').textContent = formatRouteDisplayName(route);
         document.getElementById('activeRouteMeta').innerHTML = `
-          <span class="line-pill" style="background:${seg.meta.color};">${escapeHtml(route.line)}</span>
-          <span>${escapeHtml(route.start)} → ${escapeHtml(route.end)}</span>
+          <span class="line-pill" style="background:${seg.meta.color};">${escapeHtml(formatLineName(route.line))}</span>
+          <span>${escapeHtml(startShort)} → ${escapeHtml(endShort)}</span>
           <span>·</span>
-          <span>${dirText}</span>
+          <span>${escapeHtml(dirText)}</span>
           <span>·</span>
-          <span>${stopCount}개 역 이동</span>
+          <span>${escapeHtml(tr('stopsMove')(stopCount))}</span>
         `;
 
         const walkMin = getRouteWalkMin(route);
         const bufferMin = getRouteBufferMin(route);
-        document.getElementById('walkStepperLabel').textContent = `역까지 이동 ${walkMin}분`;
-        document.getElementById('walkBufferSub').textContent = `여유 버퍼 ${bufferMin}분 포함 출발 시각 계산`;
-        document.getElementById('walkStepperValue').textContent = `${walkMin}분`;
+        document.getElementById('walkStepperLabel').textContent = tr('walkLabel')(walkMin);
+        document.getElementById('walkBufferSub').textContent = tr('walkBufferSub')(bufferMin);
+        document.getElementById('walkStepperValue').textContent = `${walkMin}${tr('minUnit')}`;
 
-        document.getElementById('arrivalStationLabel').textContent = `${route.start}역 (${dirText}) 접근 열차`;
-        document.getElementById('lastUpdatedText').textContent = `${formatTimeHHMMSS(state.lastUpdatedAt)} 기준`;
-        document.getElementById('legendLocalDot').style.background = seg.meta.color;
+        document.getElementById('arrivalStationLabel').textContent = tr('arrivalHead')(startShort, dirText);
+        document.getElementById('lastUpdatedText').textContent = tr('updatedAt')(formatTimeHHMMSS(state.lastUpdatedAt));
+        const dotEl = document.getElementById('legendLocalDot');
+        if (dotEl) dotEl.style.background = seg.meta.color;
         const dirFlowEl = document.getElementById('trackDirFlow');
         const dirLabelEl = document.getElementById('trackDirLabel');
         if (dirFlowEl && dirLabelEl) {
           if (route.direction === 'up') {
-            dirFlowEl.textContent = `${route.end}(상단) ← ${route.start}(하단) · 위로 이동`;
-            dirLabelEl.textContent = '상행 ↑';
+            dirFlowEl.textContent = tr('dirFlowUp')(startShort, endShort);
+            dirLabelEl.textContent = `${tr('up')} ↑`;
           } else {
-            dirFlowEl.textContent = `${route.start}(상단) → ${route.end}(하단) · 아래로 이동`;
-            dirLabelEl.textContent = '하행 ↓';
+            dirFlowEl.textContent = tr('dirFlowDown')(startShort, endShort);
+            dirLabelEl.textContent = `${tr('down')} ↓`;
           }
         }
 
@@ -3072,7 +3768,7 @@
         if (allUpcoming.length === 0) {
           nextCatchEl.style.display = 'none';
           expandBtn.style.display = 'none';
-          listEl.innerHTML = `<div class="empty-arrival">현재 필터 조건에 맞는 접근 열차가 없습니다.</div>`;
+          listEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('emptyArrival'))}</div>`;
           return;
         }
 
@@ -3082,21 +3778,21 @@
           const leaveInfo = getLeaveByInfo(catchable.etaSec, route);
           const rideSec = estimateRideDurationSec(route, catchable.train.isExpress);
           const destClock = formatClockHHMM(catchable.etaSec + rideSec);
-          const trainTypeText = catchable.train.isExpress ? '급행' : '일반';
+          const trainTypeText = catchable.train.isExpress ? tr('express') : tr('local');
           const leavePhrase = leaveInfo.status === 'now'
-            ? '지금 출발!'
-            : `${leaveInfo.leaveClock} 출발 (${leaveInfo.badge})`;
+            ? tr('leaveNow')
+            : `${leaveInfo.leaveClock} (${leaveInfo.badge})`;
 
           nextCatchEl.className = `next-catch-bar ${leaveInfo.status === 'now' ? 'urgent' : ''}`;
           nextCatchEl.style.display = 'flex';
           nextCatchEl.setAttribute('data-train-id', catchable.train.id);
           nextCatchEl.innerHTML = `
             <div class="next-catch-kicker">
-              <span>지금 기준 다음 탑승 가능</span>
-              <span>역까지 ${walkMin}분 + 여유 ${bufferMin}분</span>
+              <span>${escapeHtml(tr('nextCatchTitle'))}</span>
+              <span>${escapeHtml(tr('nextCatchMeta')(walkMin, bufferMin))}</span>
             </div>
-            <div class="next-catch-main">[${trainTypeText}] ${escapeHtml(catchable.train.dest)} — ${escapeHtml(leavePhrase)}</div>
-            <div class="next-catch-sub">${escapeHtml(route.start)} ${formatClockHHMM(catchable.etaSec)} 도착 → 도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</div>
+            <div class="next-catch-main">[${escapeHtml(trainTypeText)}] ${escapeHtml(formatDest(catchable.train.dest))} — ${escapeHtml(leavePhrase)}</div>
+            <div class="next-catch-sub">${escapeHtml(tr('nextCatchSubLine')(startShort, formatClockHHMM(catchable.etaSec), endShort, destClock))}</div>
           `;
           nextCatchEl.onclick = () => openTrainDetail(catchable.train.id);
         } else {
@@ -3104,23 +3800,23 @@
           nextCatchEl.style.display = 'flex';
           nextCatchEl.removeAttribute('data-train-id');
           nextCatchEl.innerHTML = `
-            <div class="next-catch-kicker"><span>지금 기준 다음 탑승 가능</span><span>역까지 ${walkMin}분</span></div>
-            <div class="next-catch-main">현재 조회된 열차는 모두 출발 시간이 지났습니다.</div>
+            <div class="next-catch-kicker"><span>${escapeHtml(tr('nextCatchTitle'))}</span><span>${escapeHtml(tr('walkLabel')(walkMin))}</span></div>
+            <div class="next-catch-main">${escapeHtml(tr('nextCatchEmpty'))}</div>
           `;
           nextCatchEl.onclick = null;
         }
 
-        // 기본 4대 표시, 버튼으로 최대 8대 펼치기
         const visibleCount = state.showAllTrains ? allUpcoming.length : Math.min(4, allUpcoming.length);
         const displayList = allUpcoming.slice(0, visibleCount);
 
         listEl.innerHTML = displayList.map(item => {
           const { train, etaSec, stopsLeft } = item;
           const etaLabel = formatEta(etaSec, train.status);
+          const posName = formatStationName(train.stationName, true);
           const posLabel = train.status === '도착'
-            ? `${train.stationName}역 도착`
-            : (train.status === '진입' ? `${train.stationName}역 진입 중` : `${train.stationName}역 출발`);
-          const stopsText = stopsLeft === 0 ? '이번 열차' : `${stopsLeft}역 전`;
+            ? tr('posArrive')(posName)
+            : (train.status === '진입' ? tr('posEnter')(posName) : tr('posDepart')(posName));
+          const stopsText = stopsLeft === 0 ? tr('thisTrain') : tr('stopsBefore')(stopsLeft);
 
           const leaveInfo = getLeaveByInfo(etaSec, route);
           const rideSec = estimateRideDurationSec(route, train.isExpress);
@@ -3133,9 +3829,9 @@
             <button type="button" class="arrival-card-wrap ${isPrimary ? 'primary' : ''} ${leaveInfo.status === 'impossible' ? 'impossible-card' : ''}" data-train-id="${escapeHtml(train.id)}">
               <div class="arrival-card-main">
                 <div class="arrival-left">
-                  <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${train.isExpress ? '급행' : '일반'}</span>
+                  <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${escapeHtml(train.isExpress ? tr('express') : tr('local'))}</span>
                   <div class="arrival-info">
-                    <div class="arrival-dest">${escapeHtml(train.dest)} <span style="font-weight:500;font-size:11.5px;color:var(--text-muted);">${escapeHtml(train.trainNo)}</span></div>
+                    <div class="arrival-dest">${escapeHtml(formatDest(train.dest))} <span style="font-weight:500;font-size:11.5px;color:var(--text-muted);">${escapeHtml(train.trainNo)}</span></div>
                     <div class="arrival-pos">${escapeHtml(posLabel)}</div>
                   </div>
                 </div>
@@ -3149,8 +3845,8 @@
                 <span class="board-badge ${leaveInfo.status}">${escapeHtml(leaveInfo.badge)}</span>
               </div>
               <div class="arrival-dest-bar">
-                <span class="arrival-dest-bar-label">도착역(${escapeHtml(route.end)}) 약 ${destClock} 도착</span>
-                <span class="arrival-dest-bar-time">${totalRemainText}</span>
+                <span class="arrival-dest-bar-label">${escapeHtml(tr('destEtaBar')(endShort, destClock))}</span>
+                <span class="arrival-dest-bar-time">${escapeHtml(totalRemainText)}</span>
               </div>
             </button>
           `;
@@ -3159,8 +3855,8 @@
         if (allUpcoming.length > 4) {
           expandBtn.style.display = 'block';
           expandBtn.textContent = state.showAllTrains
-            ? '목록 접기'
-            : `접근 열차 더 보기 (총 ${allUpcoming.length}대)`;
+            ? tr('collapse')
+            : tr('expandMore')(allUpcoming.length);
         } else {
           expandBtn.style.display = 'none';
         }
@@ -3215,7 +3911,7 @@
         // 실제 지도 방향: 상행은 도착(북측/상단) ← 출발(남측/하단), 하행은 출발(북측/상단) → 도착(남측/하단)
         const stations = isUp ? [...seg.displayStations].reverse() : seg.displayStations;
         const topGlobalIdx = stations[0].globalIdx; // 항상 최북단(인덱스 최댓값) 역
-        const trackKey = `${route.id}|${route.direction}|${state.filter}|vertical`;
+        const trackKey = `${route.id}|${route.direction}|${state.filter}|${getLang()}|vertical`;
 
         // 역별 행 HTML 생성
         const rowsHtml = stations.map((st, idx) => {
@@ -3234,9 +3930,9 @@
           if (state.selectedStationName === st.name) rowClasses.push('selected-station');
 
           let orderLabel = '';
-          if (st.isStart) orderLabel = '출발';
-          else if (st.isEnd) orderLabel = '도착';
-          else if (st.isApproach) orderLabel = '접근';
+          if (st.isStart) orderLabel = tr('orderStart');
+          else if (st.isEnd) orderLabel = tr('orderEnd');
+          else if (st.isApproach) orderLabel = tr('orderApproach');
 
           const nextArr = !st.isApproach ? getApproachingTrains(route, st.globalIdx)[0] : null;
           let etaHtml = '';
@@ -3244,10 +3940,10 @@
             const label = formatEta(nextArr.etaSec, nextArr.train.status);
             etaHtml = `
               <div class="v-station-eta ${nextArr.etaSec <= 90 ? 'soon' : ''}">${escapeHtml(label)}</div>
-              <div class="v-station-sub">${nextArr.train.isExpress ? '급행' : '일반'} · ${escapeHtml(nextArr.train.dest)}</div>
+              <div class="v-station-sub">${escapeHtml(nextArr.train.isExpress ? tr('express') : tr('local'))} · ${escapeHtml(formatDest(nextArr.train.dest))}</div>
             `;
           } else if (st.isApproach) {
-            etaHtml = `<div class="v-station-sub">접근 구간</div>`;
+            etaHtml = `<div class="v-station-sub">${escapeHtml(tr('approachRange'))}</div>`;
           }
 
           const transfersHtml = (st.transfers && st.transfers.length > 0)
@@ -3264,8 +3960,8 @@
               </div>
               <div class="v-station-main">
                 <div class="v-station-title-row">
-                  <span class="v-station-name">${escapeHtml(st.name)}</span>
-                  ${st.express && route.line !== '신분당선' ? `<span class="v-express-dot-label">급행</span>` : ''}
+                  <span class="v-station-name">${escapeHtml(formatStationName(st.name, true))}</span>
+                  ${st.express && route.line !== '신분당선' ? `<span class="v-express-dot-label">${escapeHtml(tr('express'))}</span>` : ''}
                 </div>
                 ${transfersHtml}
               </div>
@@ -3323,9 +4019,9 @@
                 ${trainArrowSvg(arrowDir)}
               </button>
               <button type="button" class="v-train-pill ${t.isExpress ? 'express' : ''}" data-train-id="${escapeHtml(t.id)}">
-                <span class="v-train-pill-type">${t.isExpress ? '급행' : '일반'}</span>
-                <span class="v-train-pill-dest">${escapeHtml(t.dest)}</span>
-                <span class="v-train-pill-status">${escapeHtml(t.status)}</span>
+                <span class="v-train-pill-type">${escapeHtml(t.isExpress ? tr('express') : tr('local'))}</span>
+                <span class="v-train-pill-dest">${escapeHtml(formatDest(t.dest))}</span>
+                <span class="v-train-pill-status">${escapeHtml(formatStatus(t.status))}</span>
               </button>
             `;
             marker.querySelectorAll('[data-train-id]').forEach(btn => {
@@ -3338,7 +4034,7 @@
           } else {
             marker.style.top = `${topPx.toFixed(1)}px`;
             const statusEl = marker.querySelector('.v-train-pill-status');
-            if (statusEl) statusEl.textContent = t.status;
+            if (statusEl) statusEl.textContent = formatStatus(t.status);
           }
         });
 
@@ -3365,8 +4061,8 @@
           return `
             <div class="${cls.join(' ')}" data-station-idx="${st.globalIdx}">
               <span class="h-node"></span>
-              <span class="h-name">${escapeHtml(st.name)}</span>
-              ${st.express && route.line !== '신분당선' ? `<span class="h-tag">급행</span>` : ''}
+              <span class="h-name">${escapeHtml(formatStationName(st.name, false))}</span>
+              ${st.express && route.line !== '신분당선' ? `<span class="h-tag">${escapeHtml(tr('express'))}</span>` : ''}
             </div>
           `;
         }).join('');
@@ -3381,7 +4077,7 @@
           return `
             <div class="h-train-marker ${t.isExpress ? 'express' : ''}" style="left:${leftPx.toFixed(1)}px;" data-train-id="${escapeHtml(t.id)}">
               <div class="h-train-chip ${t.isExpress ? 'express' : ''}">
-                <span>${t.isExpress ? '급행' : '일반'}</span>
+                <span>${escapeHtml(t.isExpress ? tr('express') : tr('local'))}</span>
                 ${trainHorizontalArrowSvg()}
               </div>
               <div class="h-train-pointer"></div>
@@ -3455,15 +4151,15 @@
           ? st.transfers.map(tr => `<span class="v-transfer-badge" style="background:${TRANSFER_COLORS[tr] || '#6B7280'};font-size:11px;padding:2px 7px;">${escapeHtml(tr)}</span>`).join(' ')
           : '<span style="font-size:12px;color:var(--text-muted);">환승 노선 없음</span>';
 
-        document.getElementById('detailSheetTitle').textContent = `${st.name}역`;
+        document.getElementById('detailSheetTitle').textContent = formatStationName(st.name, true);
         document.getElementById('detailSheetBody').innerHTML = `
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
-            <span class="line-pill" style="background:${meta.color};">${escapeHtml(route.line)}</span>
-            <span class="train-type-badge ${st.express ? 'express' : 'local'}">${st.express ? '급행 정차역' : '일반 정차역'}</span>
+            <span class="line-pill" style="background:${meta.color};">${escapeHtml(formatLineName(route.line))}</span>
+            <span class="train-type-badge ${st.express ? 'express' : 'local'}">${escapeHtml(st.express ? tr('expressStop') : tr('localStop'))}</span>
             ${transfersHtml}
           </div>
           <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">
-            ${dirText} 도착 예정 열차
+            ${escapeHtml(tr('detailApproachingTitle')(dirText))}
           </div>
           <div class="arrival-list">
             ${arrivals.length > 0 ? arrivals.map(item => `
@@ -3495,46 +4191,46 @@
         const startEta = computeTrainEtaSec(train, seg.startIdx);
         const endEta = computeTrainEtaSec(train, seg.endIdx);
 
-        document.getElementById('detailSheetTitle').textContent = `${train.dest} (${train.trainNo})`;
+        document.getElementById('detailSheetTitle').textContent = `${formatDest(train.dest)} (${train.trainNo})`;
         document.getElementById('detailSheetBody').innerHTML = `
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;">
-            <span class="line-pill" style="background:${seg.meta.color};">${escapeHtml(route.line)}</span>
-            <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${train.isExpress ? '급행 열차' : '일반 열차'}</span>
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${train.dir === 'up' ? '상행' : '하행'}</span>
+            <span class="line-pill" style="background:${seg.meta.color};">${escapeHtml(formatLineName(route.line))}</span>
+            <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${escapeHtml(train.isExpress ? tr('expressTrain') : tr('localTrain'))}</span>
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${escapeHtml(train.dir === 'up' ? tr('up') : tr('down'))}</span>
           </div>
           <div class="detail-kv-grid">
             <div class="kv-card">
-              <div class="kv-label">현재 위치</div>
-              <div class="kv-value">${escapeHtml(train.stationName)}역 ${escapeHtml(train.status)}</div>
+              <div class="kv-label">${escapeHtml(tr('detailCurrentPos'))}</div>
+              <div class="kv-value">${escapeHtml(formatStationName(train.stationName, true))} · ${escapeHtml(formatStatus(train.status))}</div>
             </div>
             <div class="kv-card">
-              <div class="kv-label">예상 혼잡도</div>
-              <div class="kv-value">${escapeHtml(train.congestion || '보통')}</div>
+              <div class="kv-label">${escapeHtml(tr('detailCongestion'))}</div>
+              <div class="kv-value">${escapeHtml(tr('congestionMap')[train.congestion] || train.congestion || '-')}</div>
             </div>
             <div class="kv-card">
-              <div class="kv-label">${escapeHtml(route.start)}역 도착</div>
+              <div class="kv-label">${escapeHtml(tr('detailStartEta')(formatStationName(route.start, false)))}</div>
               <div class="kv-value" style="color:${startEta !== null && startEta <= 90 ? 'var(--express-color)' : 'var(--line-color)'};">
-                ${startEta === null ? '통과 완료' : escapeHtml(formatEta(startEta, train.status))}
+                ${startEta === null ? escapeHtml(tr('detailPassed')) : escapeHtml(formatEta(startEta, train.status))}
               </div>
             </div>
             <div class="kv-card">
-              <div class="kv-label">${escapeHtml(route.end)}역 도착 예상</div>
+              <div class="kv-label">${escapeHtml(tr('detailEndEta')(formatStationName(route.end, false)))}</div>
               <div class="kv-value" style="color:var(--line-color);">
-                ${endEta === null ? '통과 완료' : `약 ${formatClockHHMM(endEta)} 도착`}
+                ${endEta === null ? escapeHtml(tr('detailPassed')) : escapeHtml(tr('detailEstClock')(formatClockHHMM(endEta)))}
               </div>
-              ${endEta === null ? '' : `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${formatTotalRemainingText(endEta)}</div>`}
+              ${endEta === null ? '' : `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(formatTotalRemainingText(endEta))}</div>`}
             </div>
           </div>
           ${startEta !== null ? (() => {
             const li = getLeaveByInfo(startEta, route);
             return `
               <div class="leave-status-row ${li.status}" style="margin-bottom:12px;padding:10px 12px;">
-                <span>역까지 ${getRouteWalkMin(route)}분 기준: ${escapeHtml(li.detail)}</span>
+                <span>${escapeHtml(tr('detailWalkRef')(getRouteWalkMin(route), li.detail))}</span>
                 <span class="board-badge ${li.status}">${escapeHtml(li.badge)}</span>
               </div>
             `;
           })() : ''}
-          <button type="button" class="primary-btn" data-close-sheet>닫기</button>
+          <button type="button" class="primary-btn" data-close-sheet>${escapeHtml(tr('close'))}</button>
         `;
         document.querySelector('#detailSheetBody [data-close-sheet]').addEventListener('click', closeAllSheets);
         openSheet('detailSheet');
@@ -3546,7 +4242,7 @@
         grid.innerHTML = Object.values(LINES).map(line => `
           <button type="button" class="line-option ${state.formLine === line.name ? 'active' : ''}" data-line="${escapeHtml(line.name)}" style="--opt-color:${line.color};">
             <span class="line-swatch"></span>
-            <span>${escapeHtml(line.name)}</span>
+            <span>${escapeHtml(formatLineName(line.name))}</span>
           </button>
         `).join('');
 
@@ -3564,7 +4260,7 @@
         const startSel = document.getElementById('startStationSelect');
         const endSel = document.getElementById('endStationSelect');
 
-        const opts = meta.stations.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}${s.express && state.formLine !== '신분당선' ? ' (급행)' : ''}</option>`).join('');
+        const opts = meta.stations.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(formatStationName(s.name, true))}${s.express && state.formLine !== '신분당선' ? ` (${escapeHtml(tr('express'))})` : ''}</option>`).join('');
         startSel.innerHTML = opts;
         endSel.innerHTML = opts;
 
@@ -3607,7 +4303,7 @@
         if (routeId) {
           const r = state.routes.find(item => item.id === routeId);
           if (!r) return;
-          document.getElementById('routeSheetTitle').textContent = '경로 수정';
+          document.getElementById('routeSheetTitle').textContent = tr('routeEditTitle');
           document.getElementById('routeNameInput').value = r.name;
           document.getElementById('routeWalkInput').value = getRouteWalkMin(r);
           document.getElementById('routeBufferSelect').value = String(getRouteBufferMin(r));
@@ -3619,7 +4315,7 @@
           updateDirButtons();
           editDeleteWrap.style.display = state.routes.length > 1 ? 'block' : 'none';
         } else {
-          document.getElementById('routeSheetTitle').textContent = '새 경로 추가';
+          document.getElementById('routeSheetTitle').textContent = tr('routeAddTitle');
           document.getElementById('routeNameInput').value = '';
           document.getElementById('routeWalkInput').value = 15;
           document.getElementById('routeBufferSelect').value = '1';
@@ -3639,7 +4335,7 @@
         const errEl = document.getElementById('routeFormError');
 
         if (!start || !end || start === end) {
-          errEl.textContent = '출발역과 도착역을 서로 다르게 선택해 주세요.';
+          errEl.textContent = tr('sameStationErr');
           errEl.style.display = 'block';
           return;
         }
@@ -3668,7 +4364,7 @@
             };
             state.selectedRouteId = state.editingRouteId;
           }
-          showToast('경로를 수정했습니다.');
+          showToast(tr('toastRouteEdited'));
         } else {
           const newRoute = {
             id: `route-${Date.now()}`,
@@ -3682,7 +4378,7 @@
           };
           state.routes.push(newRoute);
           state.selectedRouteId = newRoute.id;
-          showToast('새 경로를 추가했습니다.');
+          showToast(tr('toastRouteSaved'));
         }
 
         state.selectedStationName = null;
@@ -3694,7 +4390,7 @@
 
       function requestDeleteRoute(routeId) {
         if (state.routes.length <= 1) {
-          showToast('최소 1개의 경로는 유지해야 합니다.');
+          showToast(tr('toastMinRoute'));
           return;
         }
         const target = state.routes.find(r => r.id === routeId);
@@ -3711,7 +4407,7 @@
             saveRoutes();
             closeAllSheets();
             renderAll();
-            showToast('경로를 삭제했습니다.');
+            showToast(tr('toastRouteDeleted'));
           }
         );
       }
@@ -3745,13 +4441,13 @@
         if (state.settings.mode === 'live' && route) {
           const ok = await fetchRealTimeData(route);
           if (showFeedback) {
-            showToast(ok ? '실시간 API 정보를 업데이트했습니다.' : 'API 호출 실패로 데모 모드로 전환했습니다.');
+            showToast(ok ? tr('toastUpdatedLive') : tr('toastFallbackDemo'));
           }
         } else {
           stepDemoSimulation(state.settings.refreshSec > 0 ? 4 : 6);
           state.activeDataSource = 'demo';
           state.lastUpdatedAt = new Date();
-          if (showFeedback) showToast('시뮬레이션 위치를 업데이트했습니다.');
+          if (showFeedback) showToast(tr('toastUpdatedDemo'));
         }
 
         if (state.settings.refreshSec > 0) {
@@ -3806,6 +4502,17 @@
           btn.addEventListener('click', closeAllSheets);
         });
 
+        document.querySelectorAll('[data-lang]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const newLang = btn.getAttribute('data-lang');
+            if (!I18N[newLang]) return;
+            state.settings.lang = newLang;
+            saveSettings();
+            applyStaticTranslations();
+            renderAll();
+          });
+        });
+
         document.getElementById('modeBadge').addEventListener('click', openSettingsSheet);
         document.getElementById('settingsBtn').addEventListener('click', openSettingsSheet);
         document.getElementById('manualRefreshBtn').addEventListener('click', () => refreshNow(true));
@@ -3813,11 +4520,11 @@
         document.getElementById('autoRefreshBtn').addEventListener('click', () => {
           if (state.settings.refreshSec > 0) {
             state.settings.refreshSec = 0;
-            showToast('자동 새로고침을 껐습니다.');
+            showToast(tr('toastAutoOff'));
           } else {
             state.settings.refreshSec = 15;
             state.countdown = 15;
-            showToast('15초 자동 새로고침을 켰습니다.');
+            showToast(tr('toastAutoOn')(15));
           }
           saveSettings();
           renderHeader();
@@ -3918,7 +4625,7 @@
           saveSettings();
           syncSettingsUI();
           renderAll();
-          showToast('데모 모드(시뮬레이션)로 전환했습니다.');
+          showToast(tr('toastDemoMode'));
         });
 
         document.getElementById('modeLiveBtn').addEventListener('click', async () => {
@@ -3983,14 +4690,14 @@
           state.settings.demoSpeed = 1;
           saveSettings();
           syncSettingsUI();
-          showToast('시뮬레이션 속도를 기본으로 설정했습니다.');
+          showToast(tr('toastSpeedNormal'));
         });
 
         document.getElementById('speedFastBtn').addEventListener('click', () => {
           state.settings.demoSpeed = 3;
           saveSettings();
           syncSettingsUI();
-          showToast('시뮬레이션 속도를 3배속으로 설정했습니다.');
+          showToast(tr('toastSpeedFast'));
         });
 
         document.getElementById('resetRoutesBtn').addEventListener('click', () => {
@@ -4005,7 +4712,7 @@
               saveRoutes();
               closeAllSheets();
               renderAll();
-              showToast('기본 경로로 초기화했습니다.');
+              showToast(tr('toastResetDone'));
             }
           );
         });
@@ -4021,6 +4728,7 @@
       function init() {
         loadPersistedState();
         initAllDemoTrains();
+        applyStaticTranslations();
         bindEvents();
         renderAll();
         startTimers();
