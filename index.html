@@ -1158,6 +1158,11 @@
       justify-content: space-between;
     }
 
+    .cross-line-card { display: flex; flex-direction: column; gap: 8px; }
+    .cross-leg-box { background: #FFFFFF; border: 1px solid var(--surface-border); border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .cross-leg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cross-transfer-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 9px; background: #FEF3C7; border: 1px dashed #F59E0B; color: #92400E; font-size: 11.5px; font-weight: 800; }
+    .cross-total-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 10px; background: #0F294A; color: #FFFFFF; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .transfer-rec-foot {
       font-size: 11.5px;
       font-weight: 800;
@@ -1908,7 +1913,11 @@
     .line-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 2px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .line-option {
@@ -2455,8 +2464,28 @@
     </div>
 
     <div class="form-group">
-      <span class="form-label">노선 선택</span>
+      <span class="form-label" id="routeStartLineLabel">출발 노선</span>
       <div class="line-grid" id="linePickerGrid"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="endLineSelect" id="routeEndLineLabel">도착 노선 (타노선 환승 시 변경)</label>
+      <select class="form-select" id="endLineSelect"></select>
+    </div>
+    <div class="form-group" id="crossTransferBox" style="display:none;background:var(--surface-muted);border:1px solid var(--surface-border);border-radius:12px;padding:10px;">
+      <div class="btn-row" style="margin-top:0;">
+        <div>
+          <label class="form-label" for="transferStationSelect" id="transferStationLabel">환승역</label>
+          <select class="form-select" id="transferStationSelect"></select>
+        </div>
+        <div>
+          <label class="form-label" for="transferWalkSelect" id="transferWalkLabel">환승 도보 여유</label>
+          <select class="form-select" id="transferWalkSelect">
+            <option value="2">2분</option><option value="3">3분</option><option value="4" selected>4분</option>
+            <option value="5">5분</option><option value="6">6분</option><option value="8">8분</option><option value="10">10분</option>
+          </select>
+        </div>
+      </div>
+      <div class="error-inline" id="crossTransferError" style="display:none;"></div>
     </div>
 
     <div class="form-group">
@@ -2802,7 +2831,68 @@
         '노원': { en: 'Nowon', ru: 'Новон' },
         '오이도': { en: 'Oido', ru: 'Оидо' },
         '안산': { en: 'Ansan', ru: 'Ансан' },
-        '인천': { en: 'Incheon', ru: 'Инчхон' }
+        '인천': { en: 'Incheon', ru: 'Инчхон' },
+        '시청': { en: 'City Hall', ru: 'Мэрия' },
+        '을지로입구': { en: 'Euljiro 1(il)-ga', ru: 'Ыльджиро-ипку' },
+        '을지로3가': { en: 'Euljiro 3(sam)-ga', ru: 'Ыльджиро 3-га' },
+        '을지로4가': { en: 'Euljiro 4(sa)-ga', ru: 'Ыльджиро 4-га' },
+        '동대문역사문화공원': { en: 'DDP', ru: 'DDP' },
+        '성수': { en: 'Seongsu', ru: 'Сонсу' },
+        '건대입구': { en: 'Konkuk Univ.', ru: 'Ун-т Конкук' },
+        '잠실': { en: 'Jamsil', ru: 'Чамсиль' },
+        '삼성': { en: 'Samseong', ru: 'Самсон' },
+        '교대': { en: "Seoul Nat'l Univ. of Edu.", ru: 'Кёдэ' },
+        '신림': { en: 'Sillim', ru: 'Синлим' },
+        '합정': { en: 'Hapjeong', ru: 'Хапджон' },
+        '홍대입구': { en: 'Hongik Univ.', ru: 'Хондэ' },
+        '신촌': { en: 'Sinchon', ru: 'Синчхон' },
+        '대화': { en: 'Daehwa', ru: 'Тэхва' },
+        '오금': { en: 'Ogeum', ru: 'Огым' },
+        '고속터미널': { en: 'Express Bus Terminal', ru: 'Автовокзал' },
+        '충무로': { en: 'Chungmuro', ru: 'Чхунмуро' },
+        '종로3가': { en: 'Jongno 3(sam)-ga', ru: 'Чонно 3-га' },
+        '연신내': { en: 'Yeonsinnae', ru: 'Ёнсиннэ' },
+        '수서': { en: 'Suseo', ru: 'Сусо' },
+        '진접': { en: 'Jinjeop', ru: 'Чинджоп' },
+        '방화': { en: 'Banghwa', ru: 'Панхва' },
+        '김포공항': { en: "Gimpo Int'l Airport", ru: 'Аэропорт Кимпхо' },
+        '여의도': { en: 'Yeouido', ru: 'Ёыйдо' },
+        '공덕': { en: 'Gongdeok', ru: 'Кондок' },
+        '광화문': { en: 'Gwanghwamun', ru: 'Кванхвамун' },
+        '하남검단산': { en: 'Hanam Geomdansan', ru: 'Ханам Комдансан' },
+        '응암': { en: 'Eungam', ru: 'Ынгам' },
+        '이태원': { en: 'Itaewon', ru: 'Итхэвон' },
+        '신내': { en: 'Sinnae', ru: 'Синнэ' },
+        '장암': { en: 'Jangam', ru: 'Чанаам' },
+        '석남': { en: 'Seongnam', ru: 'Соннам' },
+        '별내': { en: 'Byeollae', ru: 'Пёллэ' },
+        '개화': { en: 'Gaehwa', ru: 'Кэхва' },
+        '중앙보훈병원': { en: 'VHS Medical Center', ru: 'Медцентр VHS' },
+        '문산': { en: 'Munsan', ru: 'Мунсан' },
+        '지평': { en: 'Jipyeong', ru: 'Чипхён' },
+        '춘천': { en: 'Chuncheon', ru: 'Чхунчхон' },
+        '인천공항1터미널': { en: 'Incheon Airport T1', ru: 'Аэропорт Инчхон T1' },
+        '인천공항2터미널': { en: 'Incheon Airport T2', ru: 'Аэропорт Инчхон T2' },
+        '북한산우이': { en: 'Bukhansan Ui', ru: 'Пукхансан Уи' },
+        '신설동': { en: 'Sinseol-dong', ru: 'Синсольдон' },
+        '샛강': { en: 'Saetgang', ru: 'Сэткан' },
+        '관악산': { en: 'Gwanaksan', ru: 'Кванаксан' },
+        '일산': { en: 'Ilsan', ru: 'Ильсан' },
+        '원시': { en: 'Wonsi', ru: 'Вонси' },
+        '운정중앙': { en: 'Unjeong Jungang', ru: 'Унджон Чунан' },
+        '동탄': { en: 'Dongtan', ru: 'Тонтхан' },
+        '부평': { en: 'Bupyeong', ru: 'Пупхён' },
+        '동인천': { en: 'Dongincheon', ru: 'Тонъинчхон' },
+        '부천': { en: 'Bucheon', ru: 'Пучхон' },
+        '디지털미디어시티': { en: 'Digital Media City', ru: 'DMC' },
+        '마곡나루': { en: 'Magongnaru', ru: 'Магокнару' },
+        '천호': { en: 'Cheonho', ru: 'Чхонхо' },
+        '강동': { en: 'Gangdong', ru: 'Кандон' },
+        '회기': { en: 'Hoegi', ru: 'Хвеги' },
+        '상봉': { en: 'Sangbong', ru: 'Санбон' },
+        '가평': { en: 'Gapyeong', ru: 'Капхён' },
+        '초지': { en: 'Choji', ru: 'Чходжи' },
+        '소사': { en: 'Sosa', ru: 'Соса' }
       };
 
       const LINE_I18N = {
@@ -2811,14 +2901,22 @@
         '3호선': { en: 'Line 3', ru: 'Линия 3' },
         '4호선': { en: 'Line 4', ru: 'Линия 4' },
         '5호선': { en: 'Line 5', ru: 'Линия 5' },
+        '6호선': { en: 'Line 6', ru: 'Линия 6' },
         '7호선': { en: 'Line 7', ru: 'Линия 7' },
+        '8호선': { en: 'Line 8', ru: 'Линия 8' },
         '9호선': { en: 'Line 9', ru: 'Линия 9' },
-        '수인분당선': { en: 'Suin-Bundang', ru: 'Суин-Пундан' },
-        '수인분당': { en: 'Suin-Bundang', ru: 'Суин-Пундан' },
+        '경의중앙선': { en: 'Gyeongui-Jungang', ru: 'Кёнъи-Чунан' },
+        '경의중앙': { en: 'Gyeongui-Jungang', ru: 'Кёнъи-Чунан' },
+        '수인분당선': { en: 'Suin-Bundang', ru: 'Суин-Бунданг' },
+        '수인분당': { en: 'Suin-Bundang', ru: 'Суин-Бунданг' },
         '신분당선': { en: 'Shinbundang', ru: 'Синпундан' },
         '신분당': { en: 'Shinbundang', ru: 'Синпундан' },
-        '경의중앙': { en: 'Gyeongui-Jungang', ru: 'Кёнъи-Чунан' },
-        '공항철도': { en: 'AREX', ru: 'AREX' }
+        '경춘선': { en: 'Gyeongchun', ru: 'Кёнчхун' },
+        '공항철도': { en: 'AREX', ru: 'AREX' },
+        '우이신설선': { en: 'Ui-Sinseol', ru: 'Уи-Синсоль' },
+        '신림선': { en: 'Sillim', ru: 'Синлим' },
+        '서해선': { en: 'Seohae', ru: 'Сохэ' },
+        'GTX-A': { en: 'GTX-A', ru: 'GTX-A' }
       };
 
       const DEFAULT_ROUTE_NAMES_I18N = {
@@ -3016,6 +3114,16 @@
           busFirstArr: '첫 번째 버스',
           busSecondArr: '두 번째 버스',
           busUpdatedLive: '실시간 버스 정보를 업데이트했습니다.',
+          crossStartLineLabel: '출발 노선',
+          crossEndLineLabel: '도착 노선 (타노선 환승 시 변경)',
+          crossTransferStationLabel: '환승역',
+          crossTransferWalkLabel: '환승 도보 여유',
+          crossNoSharedMsg: '선택한 두 노선 사이에 직결 환승역이 없습니다. 같은 노선을 선택하거나 주요 환승역을 직접 지정해 주세요.',
+          crossBadge: '1회 환승',
+          crossLeg1Label: '1구간',
+          crossLeg2Label: '2구간',
+          crossTotalArrive: (end, clock) => `최종 도착(${end}) 약 ${clock}`,
+          crossWaitWalk: (walk, wait) => `도보 ${walk}분 · 대기 ${wait}분`,
           resetBtnText: '초기화'
         },
         en: {
@@ -3194,6 +3302,16 @@
           busFirstArr: 'Next bus',
           busSecondArr: 'Following bus',
           busUpdatedLive: 'Updated live bus arrivals.',
+          crossStartLineLabel: 'Departure Line',
+          crossEndLineLabel: 'Destination Line (Optional Transfer)',
+          crossTransferStationLabel: 'Transfer Station',
+          crossTransferWalkLabel: 'Transfer Walk Buffer',
+          crossNoSharedMsg: 'No direct 1-transfer station found between these two lines. Pick a hub station manually.',
+          crossBadge: '1 Transfer',
+          crossLeg1Label: 'Leg 1',
+          crossLeg2Label: 'Leg 2',
+          crossTotalArrive: (end, clock) => `Final Arrival (${end}) ~${clock}`,
+          crossWaitWalk: (walk, wait) => `Walk ${walk}m · Wait ${wait}m`,
           resetBtnText: 'Reset'
         },
         ru: {
@@ -3372,6 +3490,16 @@
           busFirstArr: 'Ближайший',
           busSecondArr: 'Следующий',
           busUpdatedLive: 'Данные по автобусам обновлены.',
+          crossStartLineLabel: 'Линия отправления',
+          crossEndLineLabel: 'Линия назначения (пересадка)',
+          crossTransferStationLabel: 'Станция пересадки',
+          crossTransferWalkLabel: 'Запас на пересадку',
+          crossNoSharedMsg: 'Нет прямой пересадки между этими линиями. Выберите узловую станцию вручную.',
+          crossBadge: '1 пересадка',
+          crossLeg1Label: 'Этап 1',
+          crossLeg2Label: 'Этап 2',
+          crossTotalArrive: (end, clock) => `Прибытие (${end}) ~${clock}`,
+          crossWaitWalk: (walk, wait) => `Пешком ${walk}м · ожид. ${wait}м`,
           resetBtnText: 'Сбросить'
         }
       };
@@ -3447,6 +3575,10 @@
         document.getElementById('busGpsSortBtn').textContent = tr('busGpsBtn');
         document.getElementById('busRouteSearchHint').textContent = tr('busRouteHint');
         document.getElementById('busStopSearchHint').textContent = tr('busStopHint');
+        document.getElementById('routeStartLineLabel').textContent = tr('crossStartLineLabel');
+        document.getElementById('routeEndLineLabel').textContent = tr('crossEndLineLabel');
+        document.getElementById('transferStationLabel').textContent = tr('crossTransferStationLabel');
+        document.getElementById('transferWalkLabel').textContent = tr('crossTransferWalkLabel');
         document.getElementById('pwaTipTitle').textContent = tr('pwaTitle');
         document.getElementById('pwaTipDesc').textContent = tr('pwaDesc');
         document.getElementById('openPwaGuideBtn').textContent = tr('pwaBtn');
@@ -3457,8 +3589,6 @@
         document.querySelectorAll('[data-lang]').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
         });
-
-        // Filter & view buttons
         document.querySelectorAll('[data-filter]').forEach(btn => {
           const f = btn.getAttribute('data-filter');
           btn.textContent = f === 'all' ? tr('filterAll') : (f === 'express' ? tr('filterExpress') : tr('filterLocal'));
@@ -3467,8 +3597,6 @@
           const v = btn.getAttribute('data-view');
           btn.textContent = v === 'vertical' ? tr('viewVertical') : tr('viewHorizontal');
         });
-
-        // Legend & head add route
         const legendItems = document.querySelectorAll('.legend-items .legend-item');
         if (legendItems[0]) legendItems[0].innerHTML = `<span class="legend-dot" id="legendLocalDot"></span>${escapeHtml(tr('legendLocal'))}`;
         if (legendItems[1]) legendItems[1].innerHTML = `<span class="legend-dot express"></span>${escapeHtml(tr('legendExpress'))}`;
@@ -3479,8 +3607,6 @@
         if (addHeadBtn) {
           addHeadBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${escapeHtml(tr('addRoute'))}`;
         }
-
-        // Settings sheet labels
         document.getElementById('settingsSheetTitle').textContent = tr('settingsTitle');
         document.getElementById('settingsModeTitle').textContent = tr('settingsModeTitle');
         document.getElementById('modeDemoBtn').textContent = tr('modeDemoBtn');
@@ -3493,8 +3619,6 @@
           const sec = Number(btn.getAttribute('data-sec'));
           btn.textContent = sec === 0 ? tr('refreshOff') : `${sec}${tr('secUnit')}`;
         });
-
-        // Route sheet labels
         document.getElementById('routeNameInput').placeholder = tr('routeNamePlaceholder');
         document.getElementById('dirUpBtn').textContent = tr('up');
         document.getElementById('dirDownBtn').textContent = tr('down');
@@ -3508,19 +3632,27 @@
         document.querySelector('label[for="routeBufferSelect"]').textContent = tr('routeBufferLabel');
       }
 
-      /* ---------------- 노선 및 역 데이터 (실제 수도권 전철 순서) ---------------- */
       const TRANSFER_COLORS = {
         '1호선': '#0052A4',
         '2호선': '#00A84D',
         '3호선': '#EF7C1C',
         '4호선': '#00A5DE',
         '5호선': '#996CAC',
+        '6호선': '#CD7C2F',
         '7호선': '#747F00',
+        '8호선': '#E6186C',
         '9호선': '#BDB092',
-        '수인분당': '#F5A200',
-        '신분당': '#D4003B',
         '경의중앙': '#77C4A3',
+        '경의중앙선': '#77C4A3',
+        '수인분당': '#F5A200',
+        '수인분당선': '#F5A200',
+        '신분당': '#D4003B',
+        '신분당선': '#D4003B',
+        '경춘선': '#0C8E72',
         '공항철도': '#0090D2',
+        '우이신설선': '#B0CE18',
+        '신림선': '#6789CA',
+        '서해선': '#8FC31F',
         'GTX-A': '#9A6292',
         'SRT': '#68163A',
         'KTX': '#0C4DA2'
@@ -3571,16 +3703,136 @@
             { name: '서울역', express: true, transfers: ['4호선', '공항철도', 'GTX-A', 'KTX'] }
           ]
         },
+        '2호선': {
+          name: '2호선',
+          shortName: '2',
+          color: '#00A84D',
+          soft: 'rgba(0, 168, 77, 0.10)',
+          isCircular: true,
+          upDest: ['내선순환'],
+          downDest: ['외선순환'],
+          stations: [
+            { name: '시청', express: false, transfers: [] },
+            { name: '을지로입구', express: false, transfers: [] },
+            { name: '을지로3가', express: false, transfers: [] },
+            { name: '을지로4가', express: false, transfers: [] },
+            { name: '동대문역사문화공원', express: false, transfers: [] },
+            { name: '신당', express: false, transfers: [] },
+            { name: '상왕십리', express: false, transfers: [] },
+            { name: '왕십리', express: false, transfers: [] },
+            { name: '한양대', express: false, transfers: [] },
+            { name: '뚝섬', express: false, transfers: [] },
+            { name: '성수', express: false, transfers: [] },
+            { name: '건대입구', express: false, transfers: [] },
+            { name: '구의', express: false, transfers: [] },
+            { name: '강변', express: false, transfers: [] },
+            { name: '잠실나루', express: false, transfers: [] },
+            { name: '잠실', express: false, transfers: [] },
+            { name: '잠실새내', express: false, transfers: [] },
+            { name: '종합운동장', express: false, transfers: [] },
+            { name: '삼성', express: false, transfers: [] },
+            { name: '선릉', express: false, transfers: [] },
+            { name: '역삼', express: false, transfers: [] },
+            { name: '강남', express: false, transfers: [] },
+            { name: '교대', express: false, transfers: [] },
+            { name: '서초', express: false, transfers: [] },
+            { name: '방배', express: false, transfers: [] },
+            { name: '사당', express: false, transfers: [] },
+            { name: '낙성대', express: false, transfers: [] },
+            { name: '서울대입구', express: false, transfers: [] },
+            { name: '봉천', express: false, transfers: [] },
+            { name: '신림', express: false, transfers: [] },
+            { name: '신대방', express: false, transfers: [] },
+            { name: '구로디지털단지', express: false, transfers: [] },
+            { name: '대림', express: false, transfers: [] },
+            { name: '신도림', express: false, transfers: [] },
+            { name: '문래', express: false, transfers: [] },
+            { name: '영등포구청', express: false, transfers: [] },
+            { name: '당산', express: false, transfers: [] },
+            { name: '합정', express: false, transfers: [] },
+            { name: '홍대입구', express: false, transfers: [] },
+            { name: '신촌', express: false, transfers: [] },
+            { name: '이대', express: false, transfers: [] },
+            { name: '아현', express: false, transfers: [] },
+            { name: '충정로', express: false, transfers: [] }
+          ]
+        },
+        '3호선': {
+          name: '3호선',
+          shortName: '3',
+          color: '#EF7C1C',
+          soft: 'rgba(239, 124, 28, 0.11)',
+          upDest: ['대화행', '구파발행'],
+          downDest: ['오금행', '수서행'],
+          stations: [
+            { name: '오금', express: false, transfers: [] },
+            { name: '경찰병원', express: false, transfers: [] },
+            { name: '가락시장', express: false, transfers: [] },
+            { name: '수서', express: false, transfers: [] },
+            { name: '일원', express: false, transfers: [] },
+            { name: '대청', express: false, transfers: [] },
+            { name: '학여울', express: false, transfers: [] },
+            { name: '대치', express: false, transfers: [] },
+            { name: '도곡', express: false, transfers: [] },
+            { name: '매봉', express: false, transfers: [] },
+            { name: '양재', express: false, transfers: [] },
+            { name: '남부터미널', express: false, transfers: [] },
+            { name: '교대', express: false, transfers: [] },
+            { name: '고속터미널', express: false, transfers: [] },
+            { name: '잠원', express: false, transfers: [] },
+            { name: '신사', express: false, transfers: [] },
+            { name: '압구정', express: false, transfers: [] },
+            { name: '옥수', express: false, transfers: [] },
+            { name: '금호', express: false, transfers: [] },
+            { name: '약수', express: false, transfers: [] },
+            { name: '동대입구', express: false, transfers: [] },
+            { name: '충무로', express: false, transfers: [] },
+            { name: '을지로3가', express: false, transfers: [] },
+            { name: '종로3가', express: false, transfers: [] },
+            { name: '안국', express: false, transfers: [] },
+            { name: '경복궁', express: false, transfers: [] },
+            { name: '독립문', express: false, transfers: [] },
+            { name: '무악재', express: false, transfers: [] },
+            { name: '홍제', express: false, transfers: [] },
+            { name: '녹번', express: false, transfers: [] },
+            { name: '불광', express: false, transfers: [] },
+            { name: '연신내', express: false, transfers: [] },
+            { name: '구파발', express: false, transfers: [] },
+            { name: '지축', express: false, transfers: [] },
+            { name: '삼송', express: false, transfers: [] },
+            { name: '원흥', express: false, transfers: [] },
+            { name: '원당', express: false, transfers: [] },
+            { name: '화정', express: false, transfers: [] },
+            { name: '대곡', express: false, transfers: [] },
+            { name: '백석', express: false, transfers: [] },
+            { name: '마두', express: false, transfers: [] },
+            { name: '정발산', express: false, transfers: [] },
+            { name: '주엽', express: false, transfers: [] },
+            { name: '대화', express: false, transfers: [] }
+          ]
+        },
         '4호선': {
           name: '4호선',
           shortName: '4',
           color: '#00A5DE',
           soft: 'rgba(0, 165, 222, 0.12)',
-          upDest: ['당고개행', '불암산행', '노원행', '서울역행'],
+          upDest: ['불암산행', '진접행', '노원행', '서울역행'],
           downDest: ['오이도행', '안산행', '산본행', '금정행'],
           stations: [
+            { name: '오이도', express: true, transfers: [] },
+            { name: '정왕', express: false, transfers: [] },
+            { name: '신길온천', express: false, transfers: [] },
+            { name: '안산', express: true, transfers: [] },
+            { name: '초지', express: true, transfers: [] },
+            { name: '고잔', express: false, transfers: [] },
+            { name: '중앙', express: true, transfers: [] },
+            { name: '한대앞', express: false, transfers: [] },
+            { name: '상록수', express: true, transfers: [] },
+            { name: '반월', express: false, transfers: [] },
+            { name: '대야미', express: false, transfers: [] },
+            { name: '수리산', express: false, transfers: [] },
             { name: '산본', express: true, transfers: [] },
-            { name: '금정', express: true, transfers: ['1호선'] },
+            { name: '금정', express: true, transfers: [] },
             { name: '범계', express: false, transfers: [] },
             { name: '평촌', express: false, transfers: [] },
             { name: '인덕원', express: false, transfers: [] },
@@ -3590,13 +3842,346 @@
             { name: '경마공원', express: false, transfers: [] },
             { name: '선바위', express: false, transfers: [] },
             { name: '남태령', express: false, transfers: [] },
-            { name: '사당', express: true, transfers: ['2호선'] },
-            { name: '총신대입구(이수)', express: false, transfers: ['7호선'] },
-            { name: '동작', express: false, transfers: ['9호선'] },
-            { name: '이촌', express: false, transfers: ['경의중앙'] },
+            { name: '사당', express: true, transfers: [] },
+            { name: '총신대입구(이수)', express: false, transfers: [] },
+            { name: '동작', express: false, transfers: [] },
+            { name: '이촌', express: false, transfers: [] },
             { name: '신용산', express: false, transfers: [] },
             { name: '삼각지', express: false, transfers: [] },
-            { name: '서울역', express: true, transfers: ['1호선', '공항철도', 'GTX-A'] }
+            { name: '숙대입구', express: false, transfers: [] },
+            { name: '서울역', express: true, transfers: [] },
+            { name: '회현', express: false, transfers: [] },
+            { name: '명동', express: false, transfers: [] },
+            { name: '충무로', express: false, transfers: [] },
+            { name: '동대문역사문화공원', express: false, transfers: [] },
+            { name: '동대문', express: false, transfers: [] },
+            { name: '혜화', express: false, transfers: [] },
+            { name: '한성대입구', express: false, transfers: [] },
+            { name: '성신여대입구', express: false, transfers: [] },
+            { name: '길음', express: false, transfers: [] },
+            { name: '미아사거리', express: false, transfers: [] },
+            { name: '미아', express: false, transfers: [] },
+            { name: '수유', express: false, transfers: [] },
+            { name: '쌍문', express: false, transfers: [] },
+            { name: '창동', express: false, transfers: [] },
+            { name: '노원', express: true, transfers: [] },
+            { name: '상계', express: false, transfers: [] },
+            { name: '불암산', express: false, transfers: [] },
+            { name: '별내별가람', express: false, transfers: [] },
+            { name: '오남', express: false, transfers: [] },
+            { name: '진접', express: true, transfers: [] }
+          ]
+        },
+        '5호선': {
+          name: '5호선',
+          shortName: '5',
+          color: '#996CAC',
+          soft: 'rgba(153, 108, 172, 0.12)',
+          upDest: ['방화행', '김포공항행'],
+          downDest: ['하남검단산행', '상일동행', '마천행'],
+          stations: [
+            { name: '하남검단산', express: false, transfers: [] },
+            { name: '하남시청', express: false, transfers: [] },
+            { name: '하남풍산', express: false, transfers: [] },
+            { name: '미사', express: false, transfers: [] },
+            { name: '강일', express: false, transfers: [] },
+            { name: '상일동', express: false, transfers: [] },
+            { name: '고덕', express: false, transfers: [] },
+            { name: '명일', express: false, transfers: [] },
+            { name: '굽은다리', express: false, transfers: [] },
+            { name: '길동', express: false, transfers: [] },
+            { name: '강동', express: false, transfers: [] },
+            { name: '천호', express: false, transfers: [] },
+            { name: '강동구청', express: false, transfers: [] },
+            { name: '광나루', express: false, transfers: [] },
+            { name: '아차산', express: false, transfers: [] },
+            { name: '군자', express: false, transfers: [] },
+            { name: '장한평', express: false, transfers: [] },
+            { name: '답십리', express: false, transfers: [] },
+            { name: '마장', express: false, transfers: [] },
+            { name: '왕십리', express: false, transfers: [] },
+            { name: '행당', express: false, transfers: [] },
+            { name: '신금호', express: false, transfers: [] },
+            { name: '청구', express: false, transfers: [] },
+            { name: '동대문역사문화공원', express: false, transfers: [] },
+            { name: '을지로4가', express: false, transfers: [] },
+            { name: '종로3가', express: false, transfers: [] },
+            { name: '광화문', express: false, transfers: [] },
+            { name: '서대문', express: false, transfers: [] },
+            { name: '충정로', express: false, transfers: [] },
+            { name: '애오개', express: false, transfers: [] },
+            { name: '공덕', express: false, transfers: [] },
+            { name: '마포', express: false, transfers: [] },
+            { name: '여의나루', express: false, transfers: [] },
+            { name: '여의도', express: false, transfers: [] },
+            { name: '신길', express: false, transfers: [] },
+            { name: '영등포시장', express: false, transfers: [] },
+            { name: '영등포구청', express: false, transfers: [] },
+            { name: '양평', express: false, transfers: [] },
+            { name: '오목교', express: false, transfers: [] },
+            { name: '목동', express: false, transfers: [] },
+            { name: '신정', express: false, transfers: [] },
+            { name: '까치산', express: false, transfers: [] },
+            { name: '화곡', express: false, transfers: [] },
+            { name: '우장산', express: false, transfers: [] },
+            { name: '발산', express: false, transfers: [] },
+            { name: '마곡', express: false, transfers: [] },
+            { name: '송정', express: false, transfers: [] },
+            { name: '김포공항', express: false, transfers: [] },
+            { name: '개화산', express: false, transfers: [] },
+            { name: '방화', express: false, transfers: [] }
+          ]
+        },
+        '6호선': {
+          name: '6호선',
+          shortName: '6',
+          color: '#CD7C2F',
+          soft: 'rgba(205, 124, 47, 0.12)',
+          upDest: ['신내행', '봉화산행'],
+          downDest: ['응암행'],
+          stations: [
+            { name: '응암', express: false, transfers: [] },
+            { name: '새절', express: false, transfers: [] },
+            { name: '증산', express: false, transfers: [] },
+            { name: '디지털미디어시티', express: false, transfers: [] },
+            { name: '월드컵경기장', express: false, transfers: [] },
+            { name: '마포구청', express: false, transfers: [] },
+            { name: '망원', express: false, transfers: [] },
+            { name: '합정', express: false, transfers: [] },
+            { name: '상수', express: false, transfers: [] },
+            { name: '광흥창', express: false, transfers: [] },
+            { name: '대흥', express: false, transfers: [] },
+            { name: '공덕', express: false, transfers: [] },
+            { name: '효창공원앞', express: false, transfers: [] },
+            { name: '삼각지', express: false, transfers: [] },
+            { name: '녹사평', express: false, transfers: [] },
+            { name: '이태원', express: false, transfers: [] },
+            { name: '한강진', express: false, transfers: [] },
+            { name: '버티고개', express: false, transfers: [] },
+            { name: '약수', express: false, transfers: [] },
+            { name: '청구', express: false, transfers: [] },
+            { name: '신당', express: false, transfers: [] },
+            { name: '동묘앞', express: false, transfers: [] },
+            { name: '창신', express: false, transfers: [] },
+            { name: '보문', express: false, transfers: [] },
+            { name: '안암', express: false, transfers: [] },
+            { name: '고려대', express: false, transfers: [] },
+            { name: '월곡', express: false, transfers: [] },
+            { name: '상월곡', express: false, transfers: [] },
+            { name: '돌곶이', express: false, transfers: [] },
+            { name: '석계', express: false, transfers: [] },
+            { name: '태릉입구', express: false, transfers: [] },
+            { name: '화랑대', express: false, transfers: [] },
+            { name: '봉화산', express: false, transfers: [] },
+            { name: '신내', express: false, transfers: [] }
+          ]
+        },
+        '7호선': {
+          name: '7호선',
+          shortName: '7',
+          color: '#747F00',
+          soft: 'rgba(116, 127, 0, 0.12)',
+          upDest: ['장암행', '도봉산행'],
+          downDest: ['석남행', '온수행', '부평구청행'],
+          stations: [
+            { name: '석남', express: false, transfers: [] },
+            { name: '산곡', express: false, transfers: [] },
+            { name: '부평구청', express: false, transfers: [] },
+            { name: '굴포천', express: false, transfers: [] },
+            { name: '삼산체육관', express: false, transfers: [] },
+            { name: '상동', express: false, transfers: [] },
+            { name: '부천시청', express: false, transfers: [] },
+            { name: '신중동', express: false, transfers: [] },
+            { name: '춘의', express: false, transfers: [] },
+            { name: '부천종합운동장', express: false, transfers: [] },
+            { name: '까치울', express: false, transfers: [] },
+            { name: '온수', express: false, transfers: [] },
+            { name: '천왕', express: false, transfers: [] },
+            { name: '광명사거리', express: false, transfers: [] },
+            { name: '철산', express: false, transfers: [] },
+            { name: '가산디지털단지', express: false, transfers: [] },
+            { name: '남구로', express: false, transfers: [] },
+            { name: '대림', express: false, transfers: [] },
+            { name: '신풍', express: false, transfers: [] },
+            { name: '보라매', express: false, transfers: [] },
+            { name: '신대방삼거리', express: false, transfers: [] },
+            { name: '장승배기', express: false, transfers: [] },
+            { name: '상도', express: false, transfers: [] },
+            { name: '숭실대입구', express: false, transfers: [] },
+            { name: '남성', express: false, transfers: [] },
+            { name: '이수', express: false, transfers: [] },
+            { name: '내방', express: false, transfers: [] },
+            { name: '고속터미널', express: false, transfers: [] },
+            { name: '반포', express: false, transfers: [] },
+            { name: '논현', express: false, transfers: [] },
+            { name: '학동', express: false, transfers: [] },
+            { name: '강남구청', express: false, transfers: [] },
+            { name: '청담', express: false, transfers: [] },
+            { name: '뚝섬유원지', express: false, transfers: [] },
+            { name: '건대입구', express: false, transfers: [] },
+            { name: '어린이대공원', express: false, transfers: [] },
+            { name: '군자', express: false, transfers: [] },
+            { name: '중곡', express: false, transfers: [] },
+            { name: '용마산', express: false, transfers: [] },
+            { name: '사가정', express: false, transfers: [] },
+            { name: '면목', express: false, transfers: [] },
+            { name: '상봉', express: false, transfers: [] },
+            { name: '중화', express: false, transfers: [] },
+            { name: '먹골', express: false, transfers: [] },
+            { name: '태릉입구', express: false, transfers: [] },
+            { name: '공릉', express: false, transfers: [] },
+            { name: '하계', express: false, transfers: [] },
+            { name: '중계', express: false, transfers: [] },
+            { name: '노원', express: false, transfers: [] },
+            { name: '마들', express: false, transfers: [] },
+            { name: '수락산', express: false, transfers: [] },
+            { name: '도봉산', express: false, transfers: [] },
+            { name: '장암', express: false, transfers: [] }
+          ]
+        },
+        '8호선': {
+          name: '8호선',
+          shortName: '8',
+          color: '#E6186C',
+          soft: 'rgba(230, 24, 108, 0.11)',
+          upDest: ['별내행', '암사역사공원행'],
+          downDest: ['모란행'],
+          stations: [
+            { name: '모란', express: false, transfers: [] },
+            { name: '수진', express: false, transfers: [] },
+            { name: '신흥', express: false, transfers: [] },
+            { name: '단대오거리', express: false, transfers: [] },
+            { name: '남한산성입구', express: false, transfers: [] },
+            { name: '산성', express: false, transfers: [] },
+            { name: '남위례', express: false, transfers: [] },
+            { name: '복정', express: false, transfers: [] },
+            { name: '장지', express: false, transfers: [] },
+            { name: '문정', express: false, transfers: [] },
+            { name: '가락시장', express: false, transfers: [] },
+            { name: '송파', express: false, transfers: [] },
+            { name: '석촌', express: false, transfers: [] },
+            { name: '잠실', express: false, transfers: [] },
+            { name: '몽촌토성', express: false, transfers: [] },
+            { name: '강동구청', express: false, transfers: [] },
+            { name: '천호', express: false, transfers: [] },
+            { name: '암사', express: false, transfers: [] },
+            { name: '암사역사공원', express: false, transfers: [] },
+            { name: '장자호수공원', express: false, transfers: [] },
+            { name: '구리', express: false, transfers: [] },
+            { name: '동구릉', express: false, transfers: [] },
+            { name: '다산', express: false, transfers: [] },
+            { name: '별내', express: false, transfers: [] }
+          ]
+        },
+        '9호선': {
+          name: '9호선',
+          shortName: '9',
+          color: '#BDB092',
+          soft: 'rgba(189, 176, 146, 0.18)',
+          upDest: ['개화행', '김포공항행'],
+          downDest: ['중앙보훈병원행'],
+          stations: [
+            { name: '개화', express: false, transfers: [] },
+            { name: '김포공항', express: true, transfers: [] },
+            { name: '공항시장', express: false, transfers: [] },
+            { name: '신방화', express: false, transfers: [] },
+            { name: '마곡나루', express: true, transfers: [] },
+            { name: '양천향교', express: false, transfers: [] },
+            { name: '가양', express: true, transfers: [] },
+            { name: '증미', express: false, transfers: [] },
+            { name: '등촌', express: false, transfers: [] },
+            { name: '염창', express: true, transfers: [] },
+            { name: '신목동', express: false, transfers: [] },
+            { name: '선유도', express: false, transfers: [] },
+            { name: '당산', express: true, transfers: [] },
+            { name: '국회의사당', express: false, transfers: [] },
+            { name: '여의도', express: true, transfers: [] },
+            { name: '샛강', express: false, transfers: [] },
+            { name: '노량진', express: true, transfers: [] },
+            { name: '노들', express: false, transfers: [] },
+            { name: '흑석', express: false, transfers: [] },
+            { name: '동작', express: true, transfers: [] },
+            { name: '구반포', express: false, transfers: [] },
+            { name: '신반포', express: false, transfers: [] },
+            { name: '고속터미널', express: true, transfers: [] },
+            { name: '사평', express: false, transfers: [] },
+            { name: '신논현', express: true, transfers: [] },
+            { name: '언주', express: false, transfers: [] },
+            { name: '선정릉', express: true, transfers: [] },
+            { name: '삼성중앙', express: false, transfers: [] },
+            { name: '봉은사', express: true, transfers: [] },
+            { name: '종합운동장', express: true, transfers: [] },
+            { name: '삼전', express: false, transfers: [] },
+            { name: '석촌고분', express: false, transfers: [] },
+            { name: '석촌', express: true, transfers: [] },
+            { name: '송파나루', express: false, transfers: [] },
+            { name: '한성백제', express: false, transfers: [] },
+            { name: '올림픽공원', express: true, transfers: [] },
+            { name: '둔촌오륜', express: false, transfers: [] },
+            { name: '중앙보훈병원', express: true, transfers: [] }
+          ]
+        },
+        '경의중앙선': {
+          name: '경의중앙선',
+          shortName: '경의',
+          color: '#77C4A3',
+          soft: 'rgba(119, 196, 163, 0.15)',
+          upDest: ['문산행', '서울역행'],
+          downDest: ['지평행', '용문행', '덕소행'],
+          stations: [
+            { name: '지평', express: false, transfers: [] },
+            { name: '용문', express: false, transfers: [] },
+            { name: '원덕', express: false, transfers: [] },
+            { name: '양평', express: false, transfers: [] },
+            { name: '오빈', express: false, transfers: [] },
+            { name: '아신', express: false, transfers: [] },
+            { name: '국수', express: false, transfers: [] },
+            { name: '신원', express: false, transfers: [] },
+            { name: '양수', express: false, transfers: [] },
+            { name: '운길산', express: false, transfers: [] },
+            { name: '팔당', express: false, transfers: [] },
+            { name: '도심', express: false, transfers: [] },
+            { name: '덕소', express: false, transfers: [] },
+            { name: '양정', express: false, transfers: [] },
+            { name: '도농', express: false, transfers: [] },
+            { name: '구리', express: false, transfers: [] },
+            { name: '양원', express: false, transfers: [] },
+            { name: '망우', express: false, transfers: [] },
+            { name: '상봉', express: false, transfers: [] },
+            { name: '중랑', express: false, transfers: [] },
+            { name: '회기', express: false, transfers: [] },
+            { name: '청량리', express: false, transfers: [] },
+            { name: '왕십리', express: false, transfers: [] },
+            { name: '응봉', express: false, transfers: [] },
+            { name: '옥수', express: false, transfers: [] },
+            { name: '한남', express: false, transfers: [] },
+            { name: '서빙고', express: false, transfers: [] },
+            { name: '이촌', express: false, transfers: [] },
+            { name: '용산', express: false, transfers: [] },
+            { name: '효창공원앞', express: false, transfers: [] },
+            { name: '공덕', express: false, transfers: [] },
+            { name: '서강대', express: false, transfers: [] },
+            { name: '홍대입구', express: false, transfers: [] },
+            { name: '가좌', express: false, transfers: [] },
+            { name: '디지털미디어시티', express: false, transfers: [] },
+            { name: '수색', express: false, transfers: [] },
+            { name: '한국항공대', express: false, transfers: [] },
+            { name: '강매', express: false, transfers: [] },
+            { name: '행신', express: false, transfers: [] },
+            { name: '능곡', express: false, transfers: [] },
+            { name: '대곡', express: false, transfers: [] },
+            { name: '곡산', express: false, transfers: [] },
+            { name: '백마', express: false, transfers: [] },
+            { name: '풍산', express: false, transfers: [] },
+            { name: '일산', express: false, transfers: [] },
+            { name: '탄현', express: false, transfers: [] },
+            { name: '야당', express: false, transfers: [] },
+            { name: '운정', express: false, transfers: [] },
+            { name: '금릉', express: false, transfers: [] },
+            { name: '금촌', express: false, transfers: [] },
+            { name: '월롱', express: false, transfers: [] },
+            { name: '파주', express: false, transfers: [] },
+            { name: '문산', express: false, transfers: [] }
           ]
         },
         '수인분당선': {
@@ -3605,10 +4190,35 @@
           color: '#F5A200',
           soft: 'rgba(245, 162, 0, 0.13)',
           upDest: ['왕십리행', '청량리행', '죽전행'],
-          downDest: ['고색행', '인천행', '수원행'],
+          downDest: ['인천행', '오이도행', '고색행', '수원행'],
           stations: [
-            { name: '고색', express: true, transfers: [] },
-            { name: '수원', express: true, transfers: ['1호선', 'KTX'] },
+            { name: '인천', express: true, transfers: [] },
+            { name: '신포', express: false, transfers: [] },
+            { name: '숭의', express: false, transfers: [] },
+            { name: '인하대', express: false, transfers: [] },
+            { name: '송도', express: true, transfers: [] },
+            { name: '연수', express: true, transfers: [] },
+            { name: '원인재', express: true, transfers: [] },
+            { name: '남동인더스파크', express: false, transfers: [] },
+            { name: '호구포', express: false, transfers: [] },
+            { name: '인천논현', express: false, transfers: [] },
+            { name: '소래포구', express: false, transfers: [] },
+            { name: '월곶', express: false, transfers: [] },
+            { name: '달월', express: false, transfers: [] },
+            { name: '오이도', express: true, transfers: [] },
+            { name: '정왕', express: false, transfers: [] },
+            { name: '신길온천', express: false, transfers: [] },
+            { name: '안산', express: false, transfers: [] },
+            { name: '초지', express: false, transfers: [] },
+            { name: '고잔', express: false, transfers: [] },
+            { name: '중앙', express: false, transfers: [] },
+            { name: '한대앞', express: false, transfers: [] },
+            { name: '사리', express: false, transfers: [] },
+            { name: '야목', express: false, transfers: [] },
+            { name: '어천', express: false, transfers: [] },
+            { name: '오목천', express: false, transfers: [] },
+            { name: '고색', express: false, transfers: [] },
+            { name: '수원', express: true, transfers: [] },
             { name: '매교', express: false, transfers: [] },
             { name: '수원시청', express: true, transfers: [] },
             { name: '매탄권선', express: false, transfers: [] },
@@ -3618,16 +4228,33 @@
             { name: '상갈', express: false, transfers: [] },
             { name: '기흥', express: true, transfers: [] },
             { name: '신갈', express: false, transfers: [] },
-            { name: '구성', express: false, transfers: ['GTX-A'] },
+            { name: '구성', express: false, transfers: [] },
+            { name: '보정', express: false, transfers: [] },
             { name: '죽전', express: true, transfers: [] },
             { name: '오리', express: false, transfers: [] },
-            { name: '미금', express: false, transfers: ['신분당'] },
-            { name: '정자', express: true, transfers: ['신분당'] },
+            { name: '미금', express: false, transfers: [] },
+            { name: '정자', express: true, transfers: [] },
+            { name: '수내', express: false, transfers: [] },
             { name: '서현', express: true, transfers: [] },
+            { name: '이매', express: false, transfers: [] },
             { name: '야탑', express: true, transfers: [] },
             { name: '모란', express: true, transfers: [] },
-            { name: '선릉', express: true, transfers: ['2호선'] },
-            { name: '왕십리', express: true, transfers: ['2호선', '5호선', '경의중앙'] }
+            { name: '태평', express: false, transfers: [] },
+            { name: '가천대', express: false, transfers: [] },
+            { name: '복정', express: false, transfers: [] },
+            { name: '수서', express: false, transfers: [] },
+            { name: '대모산입구', express: false, transfers: [] },
+            { name: '개포동', express: false, transfers: [] },
+            { name: '구룡', express: false, transfers: [] },
+            { name: '도곡', express: false, transfers: [] },
+            { name: '한티', express: false, transfers: [] },
+            { name: '선릉', express: true, transfers: [] },
+            { name: '선정릉', express: false, transfers: [] },
+            { name: '강남구청', express: false, transfers: [] },
+            { name: '압구정로데오', express: false, transfers: [] },
+            { name: '서울숲', express: false, transfers: [] },
+            { name: '왕십리', express: true, transfers: [] },
+            { name: '청량리', express: true, transfers: [] }
           ]
         },
         '신분당선': {
@@ -3638,26 +4265,177 @@
           upDest: ['신사행', '강남행'],
           downDest: ['광교행'],
           stations: [
-            { name: '광교', express: true, transfers: [] },
-            { name: '광교중앙', express: true, transfers: [] },
-            { name: '상현', express: true, transfers: [] },
-            { name: '성복', express: true, transfers: [] },
-            { name: '수지구청', express: true, transfers: [] },
-            { name: '동천', express: true, transfers: [] },
-            { name: '미금', express: true, transfers: ['수인분당'] },
-            { name: '정자', express: true, transfers: ['수인분당'] },
-            { name: '판교', express: true, transfers: [] },
-            { name: '청계산입구', express: true, transfers: [] },
-            { name: '양재시민의숲', express: true, transfers: [] },
-            { name: '양재', express: true, transfers: ['3호선'] },
-            { name: '강남', express: true, transfers: ['2호선'] },
-            { name: '신논현', express: true, transfers: ['9호선'] },
-            { name: '논현', express: true, transfers: ['7호선'] },
-            { name: '신사', express: true, transfers: ['3호선'] }
+            { name: '광교', express: false, transfers: [] },
+            { name: '광교중앙', express: false, transfers: [] },
+            { name: '상현', express: false, transfers: [] },
+            { name: '성복', express: false, transfers: [] },
+            { name: '수지구청', express: false, transfers: [] },
+            { name: '동천', express: false, transfers: [] },
+            { name: '미금', express: false, transfers: [] },
+            { name: '정자', express: false, transfers: [] },
+            { name: '판교', express: false, transfers: [] },
+            { name: '청계산입구', express: false, transfers: [] },
+            { name: '양재시민의숲', express: false, transfers: [] },
+            { name: '양재', express: false, transfers: [] },
+            { name: '강남', express: false, transfers: [] },
+            { name: '신논현', express: false, transfers: [] },
+            { name: '논현', express: false, transfers: [] },
+            { name: '신사', express: false, transfers: [] }
+          ]
+        },
+        '경춘선': {
+          name: '경춘선',
+          shortName: '경춘',
+          color: '#0C8E72',
+          soft: 'rgba(12, 142, 114, 0.12)',
+          upDest: ['청량리행', '상봉행', '광운대행'],
+          downDest: ['춘천행', '평내호평행'],
+          stations: [
+            { name: '춘천', express: false, transfers: [] },
+            { name: '남춘천', express: false, transfers: [] },
+            { name: '김유정', express: false, transfers: [] },
+            { name: '강촌', express: false, transfers: [] },
+            { name: '백양리', express: false, transfers: [] },
+            { name: '굴봉산', express: false, transfers: [] },
+            { name: '가평', express: false, transfers: [] },
+            { name: '상천', express: false, transfers: [] },
+            { name: '청평', express: false, transfers: [] },
+            { name: '대성리', express: false, transfers: [] },
+            { name: '마석', express: false, transfers: [] },
+            { name: '천마산', express: false, transfers: [] },
+            { name: '평내호평', express: false, transfers: [] },
+            { name: '금곡', express: false, transfers: [] },
+            { name: '사릉', express: false, transfers: [] },
+            { name: '퇴계원', express: false, transfers: [] },
+            { name: '별내', express: false, transfers: [] },
+            { name: '갈매', express: false, transfers: [] },
+            { name: '신내', express: false, transfers: [] },
+            { name: '망우', express: false, transfers: [] },
+            { name: '상봉', express: false, transfers: [] },
+            { name: '중랑', express: false, transfers: [] },
+            { name: '회기', express: false, transfers: [] },
+            { name: '청량리', express: false, transfers: [] }
+          ]
+        },
+        '공항철도': {
+          name: '공항철도',
+          shortName: '공항',
+          color: '#0090D2',
+          soft: 'rgba(0, 144, 210, 0.12)',
+          upDest: ['서울역행'],
+          downDest: ['인천공항2터미널행', '검암행'],
+          stations: [
+            { name: '인천공항2터미널', express: true, transfers: [] },
+            { name: '인천공항1터미널', express: true, transfers: [] },
+            { name: '공항화물청사', express: false, transfers: [] },
+            { name: '운서', express: false, transfers: [] },
+            { name: '영종', express: false, transfers: [] },
+            { name: '청라국제도시', express: false, transfers: [] },
+            { name: '검암', express: false, transfers: [] },
+            { name: '계양', express: false, transfers: [] },
+            { name: '김포공항', express: true, transfers: [] },
+            { name: '마곡나루', express: false, transfers: [] },
+            { name: '디지털미디어시티', express: false, transfers: [] },
+            { name: '홍대입구', express: false, transfers: [] },
+            { name: '공덕', express: false, transfers: [] },
+            { name: '서울역', express: true, transfers: [] }
+          ]
+        },
+        '우이신설선': {
+          name: '우이신설선',
+          shortName: '우이',
+          color: '#B0CE18',
+          soft: 'rgba(176, 206, 24, 0.15)',
+          upDest: ['북한산우이행'],
+          downDest: ['신설동행'],
+          stations: [
+            { name: '신설동', express: false, transfers: [] },
+            { name: '보문', express: false, transfers: [] },
+            { name: '성신여대입구', express: false, transfers: [] },
+            { name: '정릉', express: false, transfers: [] },
+            { name: '북한산보국문', express: false, transfers: [] },
+            { name: '솔샘', express: false, transfers: [] },
+            { name: '삼양사거리', express: false, transfers: [] },
+            { name: '삼양', express: false, transfers: [] },
+            { name: '화계', express: false, transfers: [] },
+            { name: '가오리', express: false, transfers: [] },
+            { name: '4.19민주묘지', express: false, transfers: [] },
+            { name: '솔밭공원', express: false, transfers: [] },
+            { name: '북한산우이', express: false, transfers: [] }
+          ]
+        },
+        '신림선': {
+          name: '신림선',
+          shortName: '신림',
+          color: '#6789CA',
+          soft: 'rgba(103, 137, 202, 0.14)',
+          upDest: ['샛강행'],
+          downDest: ['관악산행'],
+          stations: [
+            { name: '관악산', express: false, transfers: [] },
+            { name: '서울대벤처타운', express: false, transfers: [] },
+            { name: '서원', express: false, transfers: [] },
+            { name: '신림', express: false, transfers: [] },
+            { name: '당곡', express: false, transfers: [] },
+            { name: '보라매병원', express: false, transfers: [] },
+            { name: '보라매공원', express: false, transfers: [] },
+            { name: '보라매', express: false, transfers: [] },
+            { name: '서울지방병무청', express: false, transfers: [] },
+            { name: '대방', express: false, transfers: [] },
+            { name: '샛강', express: false, transfers: [] }
+          ]
+        },
+        '서해선': {
+          name: '서해선',
+          shortName: '서해',
+          color: '#8FC31F',
+          soft: 'rgba(143, 195, 31, 0.14)',
+          upDest: ['일산행', '대곡행'],
+          downDest: ['원시행', '초지행'],
+          stations: [
+            { name: '원시', express: false, transfers: [] },
+            { name: '시우', express: false, transfers: [] },
+            { name: '초지', express: false, transfers: [] },
+            { name: '선부', express: false, transfers: [] },
+            { name: '달미', express: false, transfers: [] },
+            { name: '시흥능곡', express: false, transfers: [] },
+            { name: '시흥시청', express: false, transfers: [] },
+            { name: '신현', express: false, transfers: [] },
+            { name: '신천', express: false, transfers: [] },
+            { name: '시흥대야', express: false, transfers: [] },
+            { name: '소새울', express: false, transfers: [] },
+            { name: '소사', express: false, transfers: [] },
+            { name: '부천종합운동장', express: false, transfers: [] },
+            { name: '원종', express: false, transfers: [] },
+            { name: '김포공항', express: false, transfers: [] },
+            { name: '능곡', express: false, transfers: [] },
+            { name: '대곡', express: false, transfers: [] },
+            { name: '곡산', express: false, transfers: [] },
+            { name: '백마', express: false, transfers: [] },
+            { name: '풍산', express: false, transfers: [] },
+            { name: '일산', express: false, transfers: [] }
+          ]
+        },
+        'GTX-A': {
+          name: 'GTX-A',
+          shortName: 'GTX',
+          color: '#9A6292',
+          soft: 'rgba(154, 98, 146, 0.14)',
+          upDest: ['운정중앙행', '서울역행'],
+          downDest: ['동탄행', '수서행'],
+          stations: [
+            { name: '동탄', express: false, transfers: [] },
+            { name: '구성', express: false, transfers: [] },
+            { name: '성남', express: false, transfers: [] },
+            { name: '수서', express: false, transfers: [] },
+            { name: '서울역', express: false, transfers: [] },
+            { name: '연신내', express: false, transfers: [] },
+            { name: '대곡', express: false, transfers: [] },
+            { name: '킨텍스', express: false, transfers: [] },
+            { name: '운정중앙', express: false, transfers: [] }
           ]
         }
       };
-
       const DEFAULT_ROUTES = [
         {
           id: 'route-osan-yongsan-up',
@@ -3721,6 +4499,7 @@
         countdown: 15,
         editingRouteId: null,
         formLine: '1호선',
+        formEndLine: '1호선',
         formDir: 'up',
         confirmCallback: null
       };
@@ -4049,8 +4828,27 @@
             });
           });
 
-          if (mappedTrains.length > 0) {
-            state.trainsByLine[route.line] = mappedTrains;
+          if (mappedTrains.length > 0) { state.trainsByLine[route.line] = mappedTrains; }
+          if (isCrossLineRoute(route)) {
+            try {
+              const leg2Res = await fetch(`${PROXY_BASE_URL}?endpoint=realtimePosition&target=${encodeURIComponent(route.endLine)}`);
+              if (leg2Res.ok) {
+                const leg2Json = await leg2Res.json();
+                const l2Meta = getLineMeta(route.endLine);
+                const l2List = Array.isArray(leg2Json.realtimePositionList) ? leg2Json.realtimePositionList : [];
+                const l2Mapped = [];
+                l2List.forEach((item, idx) => {
+                  const stName = String(item.statnNm || '').replace(/역$/, '');
+                  const sIdx = l2Meta.stations.findIndex(s => s.name === stName || s.name.startsWith(stName));
+                  if (sIdx < 0) return;
+                  const isUp = String(item.updnLine) === '0';
+                  const sc = String(item.trainSttus || '1');
+                  const offset = sc === '0' ? (isUp ? -0.32 : 0.32) : (sc === '2' ? (isUp ? 0.35 : -0.35) : 0);
+                  l2Mapped.push({ id: `LIVE-L2-${item.trainNo || idx}`, trainNo: String(item.trainNo || idx + 1), line: route.endLine, dir: isUp ? 'up' : 'down', isExpress: String(item.directAt) === '1' || String(item.directAt) === '7', dest: item.statnTnm ? `${item.statnTnm}행` : (isUp ? '상행' : '하행'), pos: Math.max(0, Math.min(l2Meta.stations.length - 1, sIdx + offset)), status: sc === '0' ? '진입' : (sc === '1' ? '도착' : '출발'), stationIdx: sIdx, stationName: l2Meta.stations[sIdx].name, prevStationName: l2Meta.stations[Math.max(0, Math.min(l2Meta.stations.length - 1, isUp ? sIdx - 1 : sIdx + 1))].name, congestion: '정보 없음', speedFactor: 1 });
+                });
+                if (l2Mapped.length > 0) state.trainsByLine[route.endLine] = l2Mapped;
+              }
+            } catch (e2) { /* 유지 */ }
           }
 
           const arrList = Array.isArray(arrJson.realtimeArrivalList) ? arrJson.realtimeArrivalList : [];
@@ -4078,10 +4876,40 @@
       }
 
       /* ---------------- 경로 구간 계산 ---------------- */
+      function isCrossLineRoute(route) {
+        return Boolean(route && route.endLine && route.endLine !== route.line && route.transferStation);
+      }
+      function inferDirection(lineName, startName, endName) {
+        const meta = getLineMeta(lineName);
+        const sIdx = meta.stations.findIndex(s => s.name === startName);
+        const eIdx = meta.stations.findIndex(s => s.name === endName);
+        if (sIdx < 0 || eIdx < 0 || sIdx === eIdx) return 'up';
+        return eIdx > sIdx ? 'up' : 'down';
+      }
+      function findSharedTransferStations(startLine, startName, endLine, endName) {
+        const m1 = getLineMeta(startLine);
+        const m2 = getLineMeta(endLine);
+        const s1Set = new Set(m1.stations.map(s => s.name));
+        const unique = [...new Set(m2.stations.map(s => s.name).filter(n => s1Set.has(n)))];
+        const sIdx = m1.stations.findIndex(s => s.name === startName);
+        const eIdx = m2.stations.findIndex(s => s.name === endName);
+        return unique.map(name => {
+          const h1 = m1.stations.findIndex(s => s.name === name);
+          const h2 = m2.stations.findIndex(s => s.name === name);
+          const stops = (sIdx >= 0 && h1 >= 0 ? Math.abs(h1 - sIdx) : 0) + (eIdx >= 0 && h2 >= 0 ? Math.abs(eIdx - h2) : 0);
+          return { name, stops };
+        }).sort((a, b) => a.stops - b.stops);
+      }
+      function getLeg1Route(route) {
+        if (!isCrossLineRoute(route)) return route;
+        return { ...route, end: route.transferStation, direction: inferDirection(route.line, route.start, route.transferStation), endLine: route.line };
+      }
       function getRouteSegment(route) {
-        const meta = getLineMeta(route.line);
-        const startIdx = meta.stations.findIndex(s => s.name === route.start);
-        const endIdx = meta.stations.findIndex(s => s.name === route.end);
+        const activeRoute = isCrossLineRoute(route) ? getLeg1Route(route) : route;
+        const meta = getLineMeta(activeRoute.line);
+        const startIdx = meta.stations.findIndex(s => s.name === activeRoute.start);
+        const endIdx = meta.stations.findIndex(s => s.name === activeRoute.end);
+
         const safeStart = startIdx >= 0 ? startIdx : 0;
         const safeEnd = endIdx >= 0 ? endIdx : Math.min(meta.stations.length - 1, safeStart + 4);
         const isUp = route.direction === 'up';
@@ -4489,12 +5317,12 @@
         const html = state.routes.map(route => {
           const meta = getLineMeta(route.line);
           const isSelected = route.id === state.selectedRouteId;
-          const dirText = route.direction === 'up' ? tr('up') : tr('down');
+          const dirText = route.line === '2호선' ? (route.direction === 'up' ? (getLang()==='en'?'Inner':getLang()==='ru'?'Внутр.':'내선') : (getLang()==='en'?'Outer':getLang()==='ru'?'Внешн.':'외선')) : (route.direction === 'up' ? tr('up') : tr('down'));
           return `
             <button type="button" class="route-chip ${isSelected ? 'selected' : ''}" data-route-id="${escapeHtml(route.id)}" style="--chip-color:${meta.color};">
               <div class="route-chip-meta">
-                <span class="line-pill" style="background:${meta.color};">${escapeHtml(formatLineName(route.line))}</span>
-                <span class="dir-label">${escapeHtml(dirText)}</span>
+                <span class="line-pill" style="background:${meta.color};">${escapeHtml(formatLineName(route.line))}${isCrossLineRoute(route) ? ` → ${escapeHtml(formatLineName(route.endLine))}` : ''}</span>
+                <span class="dir-label">${escapeHtml(isCrossLineRoute(route) ? tr('crossBadge') : dirText)}</span>
               </div>
               <div class="route-chip-name">${escapeHtml(formatRouteDisplayName(route))}</div>
               <div class="route-chip-sub">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.end, false))}</div>
@@ -4526,7 +5354,7 @@
         const route = getCurrentRoute();
         if (!route) return;
         const seg = getRouteSegment(route);
-        const dirText = route.direction === 'up' ? tr('up') : tr('down');
+        const dirText = route.line === '2호선' ? (route.direction === 'up' ? (getLang()==='en'?'Inner':getLang()==='ru'?'Внутр.':'내선') : (getLang()==='en'?'Outer':getLang()==='ru'?'Внешн.':'외선')) : (route.direction === 'up' ? tr('up') : tr('down'));
         const stopCount = Math.abs(seg.endIdx - seg.startIdx);
         const startLabel = formatStationName(route.start, true);
         const endLabel = formatStationName(route.end, true);
@@ -4568,6 +5396,39 @@
         const listEl = document.getElementById('arrivalList');
         const nextCatchEl = document.getElementById('nextCatchBar');
         const expandBtn = document.getElementById('expandTrainsBtn');
+        const transferElInit = document.getElementById('transferRecCard');
+        if (isCrossLineRoute(route)) {
+          nextCatchEl.style.display = 'none';
+          if (transferElInit) transferElInit.style.display = 'none';
+          expandBtn.style.display = 'none';
+          const leg1Route = getLeg1Route(route);
+          const leg1Meta = getLineMeta(route.line);
+          const leg2Meta = getLineMeta(route.endLine);
+          const l1s = leg1Meta.stations.findIndex(s => s.name === route.start);
+          const l1h = leg1Meta.stations.findIndex(s => s.name === route.transferStation);
+          const l2h = leg2Meta.stations.findIndex(s => s.name === route.transferStation);
+          const l2e = leg2Meta.stations.findIndex(s => s.name === route.end);
+          const leg2Dir = inferDirection(route.endLine, route.transferStation, route.end);
+          const tWalkMin = typeof route.transferWalkMin === 'number' ? route.transferWalkMin : 4;
+          const tWalkSec = tWalkMin * 60;
+          const l1List = getApproachingTrains(leg1Route, Math.max(0, l1s));
+          const l1Catch = l1List.find(it => getLeaveByInfo(it.etaSec, route).status !== 'impossible') || l1List[0];
+          const l2List = getApproachingTrains({ line: route.endLine, start: route.transferStation, end: route.end, direction: leg2Dir }, Math.max(0, l2h));
+          if (!l1Catch) { listEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('emptyArrival'))}</div>`; return; }
+          const leave1 = getLeaveByInfo(l1Catch.etaSec, route);
+          const arrAtHub = l1Catch.etaSec + Math.max(1, Math.abs(l1h - l1s)) * getSecPerStop(l1Catch.train.isExpress);
+          const l2Catch = l2List.find(it => it.etaSec >= arrAtHub + tWalkSec) || l2List[0];
+          const l2Board = l2Catch ? Math.max(arrAtHub + tWalkSec, l2Catch.etaSec) : arrAtHub + tWalkSec + 240;
+          const waitMin = Math.max(0, Math.round((l2Board - arrAtHub - tWalkSec) / 60));
+          const finalEnd = l2Board + Math.max(1, Math.abs(l2e - l2h)) * getSecPerStop(l2Catch ? l2Catch.train.isExpress : false);
+          listEl.innerHTML = `<div class="cross-line-card">
+            <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg1Meta.color};">${escapeHtml(tr('crossLeg1Label'))} · ${escapeHtml(formatLineName(route.line))}</span><span class="board-badge ${leave1.status}">${escapeHtml(leave1.badge)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.transferStation, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(leave1.detail)} · ${escapeHtml(formatDest(l1Catch.train.dest))} (${escapeHtml(formatEta(l1Catch.etaSec, l1Catch.train.status))})</div></div>
+            <div class="cross-transfer-step"><span>${escapeHtml(tr('transferAtStation')(formatStationName(route.transferStation, true)))}</span><span>${escapeHtml(tr('crossWaitWalk')(tWalkMin, waitMin))}</span></div>
+            <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg2Meta.color};">${escapeHtml(tr('crossLeg2Label'))} · ${escapeHtml(formatLineName(route.endLine))}</span><span style="font-size:11.5px;font-weight:800;color:${leg2Meta.color};">${formatClockHHMM(l2Board)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.transferStation, false))} → ${escapeHtml(formatStationName(route.end, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${l2Catch ? escapeHtml(formatDest(l2Catch.train.dest)) : escapeHtml(formatLineName(route.endLine))} · ${escapeHtml(leg2Dir === 'up' ? tr('up') : tr('down'))}</div></div>
+            <div class="cross-total-bar"><span>${escapeHtml(tr('crossTotalArrive')(endShort, formatClockHHMM(finalEnd)))}</span><span>${escapeHtml(formatTotalRemainingText(finalEnd))}</span></div>
+          </div>`;
+          return;
+        }
 
         // 전체 노선 열차 위치(realtimePosition 또는 데모)에서 최대 10역/40분 이내 접근 열차 8대까지 산출
         const allUpcoming = getApproachingTrains(route, seg.startIdx)
@@ -5095,6 +5956,36 @@
       }
 
       /* ---------------- 경로 추가/수정 폼 ---------------- */
+      function populateEndLineSelect() {
+        const sel = document.getElementById('endLineSelect');
+        if (!sel) return;
+        sel.innerHTML = Object.values(LINES).map(l => `<option value="${escapeHtml(l.name)}">${escapeHtml(formatLineName(l.name))}</option>`).join('');
+        sel.value = state.formEndLine || state.formLine;
+      }
+      function populateEndStationDropdown(preEnd) {
+        const targetLine = state.formEndLine || state.formLine;
+        const meta = getLineMeta(targetLine);
+        const endSel = document.getElementById('endStationSelect');
+        const curVal = preEnd || endSel.value;
+        endSel.innerHTML = meta.stations.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(formatStationName(s.name, true))}${s.express && targetLine !== '신분당선' ? ` (${escapeHtml(tr('express'))})` : ''}</option>`).join('');
+        if (curVal && meta.stations.some(s => s.name === curVal)) endSel.value = curVal;
+        else endSel.selectedIndex = Math.min(meta.stations.length - 1, Math.floor(meta.stations.length / 2));
+      }
+      function refreshCrossTransferUI(preTransfer) {
+        const box = document.getElementById('crossTransferBox');
+        const errEl = document.getElementById('crossTransferError');
+        const trSel = document.getElementById('transferStationSelect');
+        const saveBtn = document.getElementById('saveRouteBtn');
+        const isCross = state.formEndLine && state.formEndLine !== state.formLine;
+        if (!isCross) { box.style.display = 'none'; errEl.style.display = 'none'; saveBtn.disabled = false; populateEndStationDropdown(null); return; }
+        box.style.display = 'block';
+        populateEndStationDropdown(null);
+        const shared = findSharedTransferStations(state.formLine, document.getElementById('startStationSelect').value, state.formEndLine, document.getElementById('endStationSelect').value);
+        if (shared.length === 0) { trSel.innerHTML = ''; errEl.textContent = tr('crossNoSharedMsg'); errEl.style.display = 'block'; saveBtn.disabled = true; return; }
+        errEl.style.display = 'none'; saveBtn.disabled = false;
+        trSel.innerHTML = shared.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(formatStationName(s.name, true))} (${s.stops})</option>`).join('');
+        if (preTransfer && shared.some(s => s.name === preTransfer)) trSel.value = preTransfer;
+      }
       function renderLinePicker() {
         const grid = document.getElementById('linePickerGrid');
         grid.innerHTML = Object.values(LINES).map(line => `
@@ -5107,8 +5998,11 @@
         grid.querySelectorAll('.line-option').forEach(btn => {
           btn.addEventListener('click', () => {
             state.formLine = btn.getAttribute('data-line');
+            state.formEndLine = state.formLine;
             renderLinePicker();
+            populateEndLineSelect();
             populateStationSelects(null, null);
+            refreshCrossTransferUI(null);
           });
         });
       }
@@ -5148,6 +6042,10 @@
       }
 
       function updateDirButtons() {
+        const isCircle = state.formLine === '2호선';
+        const lang = getLang();
+        document.getElementById('dirUpBtn').textContent = isCircle ? (lang === 'en' ? 'Inner Loop' : lang === 'ru' ? 'Внутр. кольцо' : '내선') : tr('up');
+        document.getElementById('dirDownBtn').textContent = isCircle ? (lang === 'en' ? 'Outer Loop' : lang === 'ru' ? 'Внешн. кольцо' : '외선') : tr('down');
         document.getElementById('dirUpBtn').classList.toggle('active', state.formDir === 'up');
         document.getElementById('dirDownBtn').classList.toggle('active', state.formDir === 'down');
       }
@@ -5166,9 +6064,14 @@
           document.getElementById('routeWalkInput').value = getRouteWalkMin(r);
           document.getElementById('routeBufferSelect').value = String(getRouteBufferMin(r));
           state.formLine = r.line;
+          state.formEndLine = r.endLine || r.line;
           state.formDir = r.direction;
           renderLinePicker();
+          populateEndLineSelect();
           populateStationSelects(r.start, r.end);
+          populateEndStationDropdown(r.end);
+          document.getElementById('transferWalkSelect').value = String(r.transferWalkMin || 4);
+          refreshCrossTransferUI(r.transferStation || null);
           state.formDir = r.direction;
           updateDirButtons();
           editDeleteWrap.style.display = state.routes.length > 1 ? 'block' : 'none';
@@ -5179,9 +6082,13 @@
           document.getElementById('routeBufferSelect').value = '1';
           const current = getCurrentRoute();
           state.formLine = current ? current.line : '1호선';
+          state.formEndLine = state.formLine;
           state.formDir = 'up';
           renderLinePicker();
+          populateEndLineSelect();
           populateStationSelects(null, null);
+          document.getElementById('transferWalkSelect').value = '4';
+          refreshCrossTransferUI(null);
           editDeleteWrap.style.display = 'none';
         }
         openSheet('routeSheet');
@@ -5192,7 +6099,8 @@
         const end = document.getElementById('endStationSelect').value;
         const errEl = document.getElementById('routeFormError');
 
-        if (!start || !end || start === end) {
+        const isCrossSave = state.formEndLine && state.formEndLine !== state.formLine;
+        if (!isCrossSave && (!start || !end || start === end)) {
           errEl.textContent = tr('sameStationErr');
           errEl.style.display = 'block';
           return;
@@ -5218,7 +6126,8 @@
               end,
               direction: state.formDir,
               walkMin,
-              bufferMin
+              bufferMin,
+              ...(isCrossSave ? { endLine: state.formEndLine, transferStation: document.getElementById('transferStationSelect').value, transferWalkMin: Number(document.getElementById('transferWalkSelect').value) || 4 } : {})
             };
             state.selectedRouteId = state.editingRouteId;
           }
@@ -5232,7 +6141,8 @@
             end,
             direction: state.formDir,
             walkMin,
-            bufferMin
+            bufferMin,
+            ...(isCrossSave ? { endLine: state.formEndLine, transferStation: document.getElementById('transferStationSelect').value, transferWalkMin: Number(document.getElementById('transferWalkSelect').value) || 4 } : {})
           };
           state.routes.push(newRoute);
           state.selectedRouteId = newRoute.id;
@@ -5444,8 +6354,9 @@
           if (cur) requestDeleteRoute(cur.id);
         });
 
-        document.getElementById('startStationSelect').addEventListener('change', autoSyncDirectionFromSelects);
-        document.getElementById('endStationSelect').addEventListener('change', autoSyncDirectionFromSelects);
+        document.getElementById('endLineSelect').addEventListener('change', e => { state.formEndLine = e.target.value; refreshCrossTransferUI(null); });
+        document.getElementById('startStationSelect').addEventListener('change', () => { autoSyncDirectionFromSelects(); refreshCrossTransferUI(null); });
+        document.getElementById('endStationSelect').addEventListener('change', () => { autoSyncDirectionFromSelects(); if (state.formEndLine && state.formEndLine !== state.formLine) refreshCrossTransferUI(document.getElementById('transferStationSelect').value); });
         document.getElementById('swapStationsBtn').addEventListener('click', () => {
           const s = document.getElementById('startStationSelect');
           const e = document.getElementById('endStationSelect');
