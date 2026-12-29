@@ -7199,16 +7199,77 @@
         }
       }
 
+      function xmlNodeToObj(node) {
+        const children = Array.from(node.children || []);
+        if (children.length === 0) return (node.textContent || '').trim();
+        const obj = {};
+        children.forEach(ch => {
+          const key = ch.nodeName;
+          const val = xmlNodeToObj(ch);
+          if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            if (!Array.isArray(obj[key])) obj[key] = [obj[key]];
+            obj[key].push(val);
+          } else {
+            obj[key] = val;
+          }
+        });
+        return obj;
+      }
+
+      function sanitizeBusErrMsg(msg) {
+        return String(msg || 'UNKNOWN_ERROR')
+          .replace(/serviceKey=[^&\s]+/gi, 'serviceKey=***')
+          .replace(/KEY=[^&\s]+/gi, 'KEY=***')
+          .slice(0, 140);
+      }
+
       async function proxyGetJson(params) {
         const qs = new URLSearchParams(params).toString();
         const url = `${PROXY_BASE_URL}?${qs}`;
         const controller = new AbortController();
-        const tId = setTimeout(() => controller.abort(), 7000);
+        const tId = setTimeout(() => controller.abort(), 8000);
         try {
           const res = await fetch(url, { signal: controller.signal });
           clearTimeout(tId);
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
-          return await res.json();
+          const rawText = await res.text();
+          if (!res.ok) {
+            throw new Error(`HTTP_${res.status}: ${sanitizeBusErrMsg(rawText.slice(0, 80))}`);
+          }
+          const trimmed = (rawText || '').trim();
+          let data;
+          if (trimmed.startsWith('<')) {
+            const doc = new DOMParser().parseFromString(trimmed, 'text/xml');
+            const authErrCode = doc.querySelector('returnReasonCode');
+            const authErrMsg = doc.querySelector('returnAuthMsg, errMsg');
+            if (authErrCode || authErrMsg) {
+              const code = authErrCode ? authErrCode.textContent.trim() : 'ERR';
+              const msg = authErrMsg ? authErrMsg.textContent.trim() : 'API_ERROR';
+              throw new Error(`API_${code}: ${sanitizeBusErrMsg(msg)}`);
+            }
+            const parsed = xmlNodeToObj(doc.documentElement);
+            data = { response: parsed };
+          } else {
+            data = JSON.parse(trimmed);
+          }
+
+          // Check data.go.kr header resultCode (0 = OK, 4 = no data / empty)
+          const header = data && data.response && data.response.msgHeader;
+          if (header && header.resultCode !== undefined && header.resultCode !== null) {
+            const rc = Number(header.resultCode);
+            if (!Number.isNaN(rc) && rc !== 0 && rc !== 4) {
+              throw new Error(`API_${rc}: ${sanitizeBusErrMsg(header.resultMessage || 'BUS_API_ERROR')}`);
+            }
+          }
+          // Check openapi.gg.go.kr RESULT error code
+          const ggResult = data && data.RESULT;
+          if (ggResult && ggResult.CODE && !String(ggResult.CODE).startsWith('INFO-000') && !String(ggResult.CODE).startsWith('INFO-200')) {
+            throw new Error(`${sanitizeBusErrMsg(ggResult.CODE)}: ${sanitizeBusErrMsg(ggResult.MESSAGE || '')}`);
+          }
+          // Check generic worker error JSON
+          if (data && data.error) {
+            throw new Error(`PROXY_ERR: ${sanitizeBusErrMsg(data.error)}`);
+          }
+          return data;
         } catch (err) {
           clearTimeout(tId);
           throw err;
@@ -7255,27 +7316,41 @@
       async function refreshBusLive(showFeedback) {
         const fav = getSelectedBus();
         if (!fav) return;
-        try {
-          const [arrJson, stJson, locJson] = await Promise.all([
-            proxyGetJson({ endpoint: 'busArrival', stationId: fav.stationId }),
-            proxyGetJson({ endpoint: 'busRouteStation', routeId: fav.routeId }),
-            proxyGetJson({ endpoint: 'busLocation', routeId: fav.routeId })
-          ]);
-          const arrList = normalizeBusArray(arrJson && arrJson.response && arrJson.response.msgBody && arrJson.response.msgBody.busArrivalList);
-          const matched = arrList.filter(a => String(a.routeId) === String(fav.routeId));
-          busState.arrivals = matched.length > 0 ? matched : arrList.slice(0, 1);
-          busState.routeStations = normalizeBusArray(stJson && stJson.response && stJson.response.msgBody && stJson.response.msgBody.busRouteStationList);
-          busState.busLocations = normalizeBusArray(locJson && locJson.response && locJson.response.msgBody && locJson.response.msgBody.busLocationList);
-          busState.dataSource = 'live';
-          busState.lastUpdatedAt = new Date();
-          state.activeDataSource = 'live';
-          state.fallbackNotice = '';
-          if (showFeedback) showToast(tr('busUpdatedLive'));
-        } catch (err) {
+        const [arrRes, stRes, locRes] = await Promise.allSettled([
+          proxyGetJson({ endpoint: 'busArrival', stationId: fav.stationId }),
+          proxyGetJson({ endpoint: 'busRouteStation', routeId: fav.routeId }),
+          proxyGetJson({ endpoint: 'busLocation', routeId: fav.routeId })
+        ]);
+
+        const okArr = arrRes.status === 'fulfilled';
+        const okSt = stRes.status === 'fulfilled';
+        const okLoc = locRes.status === 'fulfilled';
+
+        if (!okArr && !okSt && !okLoc) {
+          const reason = sanitizeBusErrMsg((arrRes.reason && arrRes.reason.message) || (stRes.reason && stRes.reason.message) || 'NETWORK_ERROR');
           seedDemoBusData(fav);
           state.activeDataSource = 'demo';
-          if (showFeedback) showToast(tr('busApiFallback'));
+          state.fallbackNotice = reason;
+          showToast(`${tr('busApiFallback')} (${reason})`);
+          renderHeader();
+          renderBusAll();
+          return;
         }
+
+        const arrJson = okArr ? arrRes.value : null;
+        const stJson = okSt ? stRes.value : null;
+        const locJson = okLoc ? locRes.value : null;
+
+        const arrList = normalizeBusArray(arrJson && arrJson.response && arrJson.response.msgBody && arrJson.response.msgBody.busArrivalList);
+        const matched = arrList.filter(a => String(a.routeId) === String(fav.routeId));
+        busState.arrivals = matched;
+        busState.routeStations = normalizeBusArray(stJson && stJson.response && stJson.response.msgBody && stJson.response.msgBody.busRouteStationList);
+        busState.busLocations = normalizeBusArray(locJson && locJson.response && locJson.response.msgBody && locJson.response.msgBody.busLocationList);
+        busState.dataSource = 'live';
+        busState.lastUpdatedAt = new Date();
+        state.activeDataSource = 'live';
+        state.fallbackNotice = okArr ? '' : sanitizeBusErrMsg(arrRes.reason && arrRes.reason.message);
+        if (showFeedback) showToast(tr('busUpdatedLive'));
         renderHeader();
         renderBusAll();
       }
@@ -7517,12 +7592,12 @@
                   });
                 });
               } catch (err) {
-                resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+                resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}<div style="font-size:11px;margin-top:6px;color:var(--text-muted);">${escapeHtml(sanitizeBusErrMsg(err && err.message))}</div></div>`;
               }
             });
           });
         } catch (err) {
-          resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+          resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}<div style="font-size:11px;margin-top:6px;color:var(--text-muted);">${escapeHtml(sanitizeBusErrMsg(err && err.message))}</div></div>`;
         }
       }
 
@@ -7542,11 +7617,46 @@
         try {
           let rows = busState.cityStationsCache[sigun];
           if (!rows) {
-            const data = await proxyGetJson({ endpoint: 'busStation', sigun, pIndex: 1, pSize: 1000 });
-            rows = (data && data.BusStation && data.BusStation[1] && Array.isArray(data.BusStation[1].row)) ? data.BusStation[1].row : [];
+            const first = await proxyGetJson({ endpoint: 'busStation', sigun, pIndex: 1, pSize: 1000 });
+            const headObj = first && first.BusStation && first.BusStation[0] && Array.isArray(first.BusStation[0].head) ? first.BusStation[0].head[0] : null;
+            const totalCount = headObj ? Number(headObj.list_total_count) || 0 : 0;
+            let collected = normalizeBusArray(first && first.BusStation && first.BusStation[1] && first.BusStation[1].row);
+            const totalPages = Math.min(4, Math.ceil(totalCount / 1000));
+            if (totalPages > 1) {
+              const extraPages = [];
+              for (let p = 2; p <= totalPages; p++) {
+                extraPages.push(proxyGetJson({ endpoint: 'busStation', sigun, pIndex: p, pSize: 1000 }));
+              }
+              const extraRes = await Promise.allSettled(extraPages);
+              extraRes.forEach(r => {
+                if (r.status === 'fulfilled' && r.value && r.value.BusStation && r.value.BusStation[1]) {
+                  collected = collected.concat(normalizeBusArray(r.value.BusStation[1].row));
+                }
+              });
+            }
+            rows = collected;
             busState.cityStationsCache[sigun] = rows;
           }
-          let filtered = kw ? rows.filter(r => String(r.STATION_NM_INFO || '').includes(kw)) : rows;
+          const kwClean = kw.replace(/\s+/g, '').toLowerCase();
+          const matchStop = r => {
+            if (!kwClean) return true;
+            const nm = String(r.STATION_NM_INFO || '').replace(/\s+/g, '').toLowerCase();
+            const manageNo = String(r.STATION_MANAGE_NO || '').trim();
+            const mobileNo = String(r.MOBILE_NO_INFO || '').trim();
+            const sid = String(r.STATION_ID || '').trim();
+            return nm.includes(kwClean) || manageNo.includes(kwClean) || mobileNo.includes(kwClean) || sid.includes(kwClean);
+          };
+          let filtered = rows.filter(matchStop);
+          // 현재 시군에서 0건이면 이미 캐시된 다른 시군 정류장에서도 탐색
+          if (filtered.length === 0 && kwClean) {
+            const cachedOthers = [];
+            Object.entries(busState.cityStationsCache).forEach(([cityKey, list]) => {
+              if (cityKey !== sigun && Array.isArray(list)) {
+                cachedOthers.push(...list.filter(matchStop));
+              }
+            });
+            if (cachedOthers.length > 0) filtered = cachedOthers;
+          }
           if (useGpsSort && busState.userPos) {
             filtered = [...filtered].sort((a, b) => {
               const da = haversineKm(busState.userPos.lat, busState.userPos.lng, Number(a.WGS84_LAT) || 0, Number(a.WGS84_LOGT) || 0);
@@ -7555,18 +7665,23 @@
             });
           }
           if (filtered.length === 0) {
-            resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoResults'))}</div>`;
+            const hint = /^\d{4,6}$/.test(kwClean) ? ` (다른 시·군 선택 후 재검색해 보세요)` : '';
+            resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busNoResults'))}${escapeHtml(hint)}</div>`;
             return;
           }
-          resEl.innerHTML = filtered.slice(0, 30).map(st => `
+          resEl.innerHTML = filtered.slice(0, 30).map(st => {
+            const dispNo = String(st.STATION_MANAGE_NO || st.MOBILE_NO_INFO || '').trim();
+            const subNo = dispNo ? `${dispNo} · ID ${st.STATION_ID}` : `ID ${st.STATION_ID}`;
+            return `
             <button type="button" class="bus-result-item" data-pick-station='${escapeHtml(JSON.stringify({ stationId: String(st.STATION_ID), stationName: String(st.STATION_NM_INFO || '') }))}'>
               <div class="bus-result-main">
                 <div class="bus-result-title">${escapeHtml(st.STATION_NM_INFO || '')}</div>
-                <div class="bus-result-sub">${escapeHtml(st.SIGUN_NM || sigun)} · ${escapeHtml(st.MOBILE_NO_INFO || st.STATION_ID)}</div>
+                <div class="bus-result-sub">${escapeHtml(st.SIGUN_NM || sigun)} · ${escapeHtml(subNo)}</div>
               </div>
               <span class="bus-type-pill" style="background:#374151;">선택</span>
             </button>
-          `).join('');
+          `;
+          }).join('');
           resEl.querySelectorAll('[data-pick-station]').forEach(btn => {
             btn.addEventListener('click', async () => {
               const info = JSON.parse(btn.getAttribute('data-pick-station'));
@@ -7610,12 +7725,12 @@
                   });
                 });
               } catch (err) {
-                resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+                resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}<div style="font-size:11px;margin-top:6px;color:var(--text-muted);">${escapeHtml(sanitizeBusErrMsg(err && err.message))}</div></div>`;
               }
             });
           });
         } catch (err) {
-          resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}</div>`;
+          resEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('busApiFallback'))}<div style="font-size:11px;margin-top:6px;color:var(--text-muted);">${escapeHtml(sanitizeBusErrMsg(err && err.message))}</div></div>`;
         }
       }
 
