@@ -2999,7 +2999,7 @@
           arrivingSoon: '곧 도착',
           departedPrev: '전역 출발',
           etaMinSec: (m, s) => `${m}분 ${s}초 후`,
-          etaMin: m => `${m}분 후 도착`,
+          etaMin: m => `약 ${m}분 후`,
           statusArrive: '도착',
           statusEnter: '진입',
           statusDepart: '출발',
@@ -3187,7 +3187,7 @@
           arrivingSoon: 'Arriving',
           departedPrev: 'Prev. departed',
           etaMinSec: (m, s) => `in ${m}m ${s}s`,
-          etaMin: m => `in ${m} min`,
+          etaMin: m => `~${m} min`,
           statusArrive: 'Arrived',
           statusEnter: 'Entering',
           statusDepart: 'Departed',
@@ -3375,7 +3375,7 @@
           arrivingSoon: 'Прибывает',
           departedPrev: 'Вышел с пред.',
           etaMinSec: (m, s) => `через ${m}м ${s}с`,
-          etaMin: m => `через ${m} мин`,
+          etaMin: m => `~${m} мин`,
           statusArrive: 'На станции',
           statusEnter: 'Подходит',
           statusDepart: 'Отправился',
@@ -3681,10 +3681,10 @@
             { name: '수원', express: true, transfers: ['수인분당', 'KTX'] },
             { name: '화서', express: false, transfers: [] },
             { name: '성균관대', express: true, transfers: [] },
-            { name: '의왕', express: false, transfers: [] },
+            { name: '의왕', express: true, transfers: [] },
             { name: '당정', express: false, transfers: [] },
-            { name: '군포', express: true, transfers: [] },
-            { name: '금정', express: false, transfers: ['4호선'] },
+            { name: '군포', express: false, transfers: [] },
+            { name: '금정', express: true, transfers: ['4호선'] },
             { name: '명학', express: false, transfers: [] },
             { name: '안양', express: true, transfers: [] },
             { name: '관악', express: false, transfers: [] },
@@ -5037,14 +5037,14 @@
         return Math.max(10, Math.round(diff * secPerStop));
       }
 
-      function formatEta(sec, status) {
-        if (sec <= 15 || status === '도착') return tr('arrivingSoon');
-        if (sec <= 55) return tr('departedPrev');
-        const min = Math.floor(sec / 60);
-        const rem = sec % 60;
-        if (min >= 1 && min < 6 && rem >= 15) {
-          return tr('etaMinSec')(min, rem);
+      function formatEta(sec, stopsLeft) {
+        const nearStart = typeof stopsLeft === 'number' ? stopsLeft <= 1 : true;
+        if (sec <= 120 && nearStart) {
+          if (sec <= 45) return tr('arrivingSoon');
+          if (sec <= 75) return tr('departedPrev');
+          return tr('arrivingSoon');
         }
+        const min = Math.max(1, Math.round(sec / 60));
         return tr('etaMin')(min);
       }
 
@@ -5111,12 +5111,13 @@
           }
         }
 
-        // 급행 열차는 출발역·도착역 모두 급행 정차역일 때만 포함
+        // 급행 열차는 출발역·도착역 모두 급행 정차역(또는 실측 K급행 패턴의 의왕·금정)일 때 포함
         if (train.isExpress) {
           const lineStations = LINES['1호선'].stations;
           const sSt = lineStations.find(s => normalizeTerminalName(s.name) === startName);
           const eSt = lineStations.find(s => normalizeTerminalName(s.name) === endName);
-          if ((sSt && !sSt.express) || (eSt && !eSt.express)) {
+          const isAllowedExpressStop = (st, name) => !st || st.express || LINE1_EXPRESS_STOPS.has(name);
+          if (!isAllowedExpressStop(sSt, startName) || !isAllowedExpressStop(eSt, endName)) {
             return false;
           }
         }
@@ -5126,7 +5127,7 @@
 
       const LINE1_EXPRESS_STOPS = new Set([
         '용산', '노량진', '대방', '신길', '영등포', '신도림', '구로', '가산디지털단지', '금천구청',
-        '안양', '군포', '성균관대', '수원', '병점', '오산', '서정리', '평택지제', '평택',
+        '안양', '금정', '의왕', '성균관대', '수원', '병점', '오산', '서정리', '평택지제', '평택',
         '성환', '두정', '천안', '아산', '온양온천', '신창'
       ]);
 
@@ -5422,7 +5423,7 @@
           const waitMin = Math.max(0, Math.round((l2Board - arrAtHub - tWalkSec) / 60));
           const finalEnd = l2Board + Math.max(1, Math.abs(l2e - l2h)) * getSecPerStop(l2Catch ? l2Catch.train.isExpress : false);
           listEl.innerHTML = `<div class="cross-line-card">
-            <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg1Meta.color};">${escapeHtml(tr('crossLeg1Label'))} · ${escapeHtml(formatLineName(route.line))}</span><span class="board-badge ${leave1.status}">${escapeHtml(leave1.badge)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.transferStation, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(leave1.detail)} · ${escapeHtml(formatDest(l1Catch.train.dest))} (${escapeHtml(formatEta(l1Catch.etaSec, l1Catch.train.status))})</div></div>
+            <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg1Meta.color};">${escapeHtml(tr('crossLeg1Label'))} · ${escapeHtml(formatLineName(route.line))}</span><span class="board-badge ${leave1.status}">${escapeHtml(leave1.badge)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.transferStation, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(leave1.detail)} · ${escapeHtml(formatDest(l1Catch.train.dest))} (${escapeHtml(formatEta(l1Catch.etaSec, l1Catch.stopsLeft))})</div></div>
             <div class="cross-transfer-step"><span>${escapeHtml(tr('transferAtStation')(formatStationName(route.transferStation, true)))}</span><span>${escapeHtml(tr('crossWaitWalk')(tWalkMin, waitMin))}</span></div>
             <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg2Meta.color};">${escapeHtml(tr('crossLeg2Label'))} · ${escapeHtml(formatLineName(route.endLine))}</span><span style="font-size:11.5px;font-weight:800;color:${leg2Meta.color};">${formatClockHHMM(l2Board)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.transferStation, false))} → ${escapeHtml(formatStationName(route.end, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${l2Catch ? escapeHtml(formatDest(l2Catch.train.dest)) : escapeHtml(formatLineName(route.endLine))} · ${escapeHtml(leg2Dir === 'up' ? tr('up') : tr('down'))}</div></div>
             <div class="cross-total-bar"><span>${escapeHtml(tr('crossTotalArrive')(endShort, formatClockHHMM(finalEnd)))}</span><span>${escapeHtml(formatTotalRemainingText(finalEnd))}</span></div>
@@ -5444,8 +5445,16 @@
           return;
         }
 
-        // 다음 탑승 가능 열차 하이라이트 바
-        const catchable = allUpcoming.find(item => getLeaveByInfo(item.etaSec, route).status !== 'impossible');
+        // 다음 탑승 가능 열차 하이라이트 바 (급행 포함 도착역 도달 시각이 가장 빠른 열차 우선)
+        const catchableCandidates = allUpcoming
+          .filter(item => getLeaveByInfo(item.etaSec, route).status !== 'impossible')
+          .map(item => ({
+            ...item,
+            rideSec: estimateRideDurationSec(route, item.train.isExpress),
+            totalEndEtaSec: item.etaSec + estimateRideDurationSec(route, item.train.isExpress)
+          }))
+          .sort((a, b) => a.totalEndEtaSec - b.totalEndEtaSec);
+        const catchable = catchableCandidates[0] || null;
         if (catchable) {
           const leaveInfo = getLeaveByInfo(catchable.etaSec, route);
           const rideSec = estimateRideDurationSec(route, catchable.train.isExpress);
@@ -5529,7 +5538,7 @@
 
         listEl.innerHTML = displayList.map(item => {
           const { train, etaSec, stopsLeft } = item;
-          const etaLabel = formatEta(etaSec, train.status);
+          const etaLabel = formatEta(etaSec, stopsLeft);
           const posName = formatStationName(train.stationName, true);
           const posLabel = train.status === '도착'
             ? tr('posArrive')(posName)
@@ -5554,7 +5563,7 @@
                   </div>
                 </div>
                 <div class="arrival-right">
-                  <div class="arrival-eta ${etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(etaLabel)}</div>
+                  <div class="arrival-eta ${etaSec <= 120 && stopsLeft <= 1 ? 'imminent' : ''}">${escapeHtml(etaLabel)}</div>
                   <div class="arrival-stops-left">${escapeHtml(stopsText)}</div>
                 </div>
               </div>
@@ -5656,7 +5665,7 @@
           const nextArr = !st.isApproach ? getApproachingTrains(route, st.globalIdx)[0] : null;
           let etaHtml = '';
           if (nextArr) {
-            const label = formatEta(nextArr.etaSec, nextArr.train.status);
+            const label = formatEta(nextArr.etaSec, nextArr.stopsLeft);
             etaHtml = `
               <div class="v-station-eta ${nextArr.etaSec <= 90 ? 'soon' : ''}">${escapeHtml(label)}</div>
               <div class="v-station-sub">${escapeHtml(nextArr.train.isExpress ? tr('express') : tr('local'))} · ${escapeHtml(formatDest(nextArr.train.dest))}</div>
@@ -5891,7 +5900,7 @@
                   </div>
                 </div>
                 <div class="arrival-right">
-                  <div class="arrival-eta ${item.etaSec <= 90 ? 'imminent' : ''}">${escapeHtml(formatEta(item.etaSec, item.train.status))}</div>
+                  <div class="arrival-eta ${item.etaSec <= 120 && item.stopsLeft <= 1 ? 'imminent' : ''}">${escapeHtml(formatEta(item.etaSec, item.stopsLeft))}</div>
                   <div class="arrival-stops-left">${item.stopsLeft === 0 ? '이번 열차' : `${item.stopsLeft}역 전`}</div>
                 </div>
               </div>
@@ -5929,7 +5938,7 @@
             <div class="kv-card">
               <div class="kv-label">${escapeHtml(tr('detailStartEta')(formatStationName(route.start, false)))}</div>
               <div class="kv-value" style="color:${startEta !== null && startEta <= 90 ? 'var(--express-color)' : 'var(--line-color)'};">
-                ${startEta === null ? escapeHtml(tr('detailPassed')) : escapeHtml(formatEta(startEta, train.status))}
+                ${startEta === null ? escapeHtml(tr('detailPassed')) : escapeHtml(formatEta(startEta, Math.max(0, Math.ceil(Math.abs(seg.startIdx - train.pos)))))}
               </div>
             </div>
             <div class="kv-card">
@@ -6816,7 +6825,7 @@
                   </div>
                 </div>
                 <div class="arrival-right">
-                  <div class="arrival-eta ${it.etaSec <= 120 ? 'imminent' : ''}" style="color:${it.etaSec <= 120 ? 'var(--express-color)' : color};">${escapeHtml(formatEta(it.etaSec, '운행'))}</div>
+                  <div class="arrival-eta ${it.etaSec <= 120 ? 'imminent' : ''}" style="color:${it.etaSec <= 120 ? 'var(--express-color)' : color};">${escapeHtml(formatEta(it.etaSec))}</div>
                   <div class="arrival-stops-left">${escapeHtml(it.stops ? tr('busStopsAway')(it.stops) : '')}</div>
                 </div>
               </div>
