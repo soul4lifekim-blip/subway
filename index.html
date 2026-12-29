@@ -7638,24 +7638,50 @@
             busState.cityStationsCache[sigun] = rows;
           }
           const kwClean = kw.replace(/\s+/g, '').toLowerCase();
-          const matchStop = r => {
-            if (!kwClean) return true;
+          const isFiveDigit = /^\d{5}$/.test(kwClean);
+          const isDigits = /^\d+$/.test(kwClean);
+          const scoreStop = r => {
+            if (!kwClean) return 10;
             const nm = String(r.STATION_NM_INFO || '').replace(/\s+/g, '').toLowerCase();
             const manageNo = String(r.STATION_MANAGE_NO || '').trim();
             const mobileNo = String(r.MOBILE_NO_INFO || '').trim();
             const sid = String(r.STATION_ID || '').trim();
-            return nm.includes(kwClean) || manageNo.includes(kwClean) || mobileNo.includes(kwClean) || sid.includes(kwClean);
+            // 1) 정류장 관리번호/모바일번호 정확 일치 최우선 (예: 24089)
+            if (manageNo === kwClean || mobileNo === kwClean) return 0;
+            // 2) 내부 STATION_ID 정확 일치
+            if (sid === kwClean) return 1;
+            // 5자리 정류장 번호 검색 시 무관한 9자리 STATION_ID 부분 일치는 제외!
+            if (isFiveDigit) {
+              if (nm.includes(kwClean)) return 4;
+              return -1;
+            }
+            if (isDigits) {
+              if (manageNo.startsWith(kwClean) || mobileNo.startsWith(kwClean)) return 2;
+              if (manageNo.includes(kwClean) || mobileNo.includes(kwClean)) return 3;
+              if (nm.includes(kwClean)) return 4;
+              return -1;
+            }
+            if (nm === kwClean) return 0;
+            if (nm.startsWith(kwClean)) return 1;
+            if (nm.includes(kwClean)) return 2;
+            return -1;
           };
-          let filtered = rows.filter(matchStop);
+          const filterAndSort = list => list
+            .map(r => ({ r, score: scoreStop(r) }))
+            .filter(x => x.score >= 0)
+            .sort((a, b) => a.score - b.score)
+            .map(x => x.r);
+
+          let filtered = filterAndSort(rows);
           // 현재 시군에서 0건이면 이미 캐시된 다른 시군 정류장에서도 탐색
           if (filtered.length === 0 && kwClean) {
             const cachedOthers = [];
             Object.entries(busState.cityStationsCache).forEach(([cityKey, list]) => {
               if (cityKey !== sigun && Array.isArray(list)) {
-                cachedOthers.push(...list.filter(matchStop));
+                cachedOthers.push(...list);
               }
             });
-            if (cachedOthers.length > 0) filtered = cachedOthers;
+            filtered = filterAndSort(cachedOthers);
           }
           if (useGpsSort && busState.userPos) {
             filtered = [...filtered].sort((a, b) => {
@@ -7671,7 +7697,7 @@
           }
           resEl.innerHTML = filtered.slice(0, 30).map(st => {
             const dispNo = String(st.STATION_MANAGE_NO || st.MOBILE_NO_INFO || '').trim();
-            const subNo = dispNo ? `${dispNo} · ID ${st.STATION_ID}` : `ID ${st.STATION_ID}`;
+            const subNo = dispNo ? `정류장번호 ${dispNo} · ID ${st.STATION_ID}` : `ID ${st.STATION_ID}`;
             return `
             <button type="button" class="bus-result-item" data-pick-station='${escapeHtml(JSON.stringify({ stationId: String(st.STATION_ID), stationName: String(st.STATION_NM_INFO || '') }))}'>
               <div class="bus-result-main">
