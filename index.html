@@ -1062,7 +1062,17 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .next-catch-bar {
+    .tt-mode-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+      .tt-mode-seg { display:inline-flex; background:var(--surface-alt, #F3F4F6); border:1px solid var(--border); border-radius:999px; padding:2px; gap:2px; }
+      .tt-mode-btn { border:none; background:transparent; color:var(--text-secondary); font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer; }
+      .tt-mode-btn.active { background:var(--line-color, #1D4ED8); color:#fff; }
+      .tt-controls-bar { display:none; align-items:center; gap:6px; flex-wrap:wrap; padding:9px 10px; margin-bottom:10px; background:var(--surface-alt, #F3F4F6); border:1px solid var(--border); border-radius:10px; }
+      .tt-controls-bar.open { display:flex; }
+      .tt-controls-bar input[type="time"], .tt-controls-bar select { padding:6px 8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px; font-weight:600; background:var(--surface); color:var(--text-primary); }
+      .tt-controls-bar button { padding:6px 11px; border:none; border-radius:8px; font-size:12px; font-weight:700; background:var(--line-color, #1D4ED8); color:#fff; cursor:pointer; }
+      .tt-notice-box { padding:14px 12px; border:1px dashed var(--border); border-radius:10px; text-align:center; font-size:12.5px; color:var(--text-secondary); line-height:1.5; }
+      .tt-back-btn { margin-top:8px; padding:6px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text-primary); font-size:12px; font-weight:700; cursor:pointer; }
+      .next-catch-bar {
       background: #0F294A;
       color: #FFFFFF;
       border-radius: 12px;
@@ -2341,6 +2351,23 @@
             <span class="stepper-value" id="walkStepperValue">15분</span>
             <button type="button" class="stepper-btn" id="walkPlusBtn" aria-label="이동 시간 1분 증가">+</button>
           </div>
+        </div>
+
+        <div class="tt-mode-row">
+          <div class="tt-mode-seg" role="group" aria-label="조회 모드">
+            <button type="button" class="tt-mode-btn active" id="subwayModeLiveBtn">실시간</button>
+            <button type="button" class="tt-mode-btn" id="subwayModeTimeBtn">시간 선택</button>
+          </div>
+          <span style="font-size:11px;color:var(--text-muted);" id="ttModeHint"></span>
+        </div>
+        <div class="tt-controls-bar" id="ttControlsBar">
+          <input type="time" id="ttTimeInput" value="12:00" aria-label="출발 희망 시각" />
+          <select id="ttWeekSelect" aria-label="요일 선택">
+            <option value="1">평일</option>
+            <option value="2">토요일</option>
+            <option value="3">휴일</option>
+          </select>
+          <button type="button" id="ttFetchBtn">조회</button>
         </div>
 
         <div class="next-catch-bar" id="nextCatchBar" style="display:none;" role="button" tabindex="0"></div>
@@ -5960,6 +5987,13 @@
         const nextCatchEl = document.getElementById('nextCatchBar');
         const expandBtn = document.getElementById('expandTrainsBtn');
         const transferElInit = document.getElementById('transferRecCard');
+        if (ttState.mode === 'time') {
+          if (nextCatchEl) nextCatchEl.style.display = 'none';
+          if (transferElInit) transferElInit.style.display = 'none';
+          if (expandBtn) expandBtn.style.display = 'none';
+          renderTimetableList();
+          return;
+        }
         if (isCrossLineRoute(route)) {
           nextCatchEl.style.display = 'none';
           if (transferElInit) transferElInit.style.display = 'none';
@@ -5985,7 +6019,7 @@
           const waitMin = Math.max(0, Math.round((l2Board - arrAtHub - tWalkSec) / 60));
           const finalEnd = l2Board + computeLineTravelSec(route.endLine, l2h, l2e, l2Catch ? l2Catch.train.isExpress : false);
           listEl.innerHTML = `<div class="cross-line-card">
-            <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg1Meta.color};">${escapeHtml(tr('crossLeg1Label'))} · ${escapeHtml(formatLineName(route.line))} · ${escapeHtml(dirText)}</span><span class="board-badge ${leave1.status}">${escapeHtml(leave1.badge)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.transferStation, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(leave1.detail)} · ${escapeHtml(formatDest(l1Catch.train.dest))} (${escapeHtml(formatEta(l1Catch.etaSec, l1Catch.stopsLeft))})</div></div>
+            <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg1Meta.color};">${escapeHtml(tr('crossLeg1Label'))} · ${escapeHtml(formatLineName(route.line))} · ${escapeHtml(dirText)}</span><span class="board-badge ${leave1.status}">${escapeHtml(leave1.badge)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.start, false))} → ${escapeHtml(formatStationName(route.transferStation, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(leave1.detail)} · ${escapeHtml(formatDest(l1Catch.train.dest))} (${escapeHtml(formatEta(l1Catch.etaSec, l1Catch.stopsLeft))} · ${escapeHtml(formatClockHHMM(l1Catch.etaSec))})</div></div>
             <div class="cross-transfer-step"><span>${escapeHtml(tr('transferAtStation')(formatStationName(route.transferStation, true)))}</span><span>${escapeHtml(tr('crossWaitWalk')(tWalkMin, waitMin))}</span></div>
             <div class="cross-leg-box"><div class="cross-leg-top"><span class="line-pill" style="background:${leg2Meta.color};">${escapeHtml(tr('crossLeg2Label'))} · ${escapeHtml(formatLineName(route.endLine))} · ${escapeHtml(leg2DirText)}</span><span style="font-size:11.5px;font-weight:800;color:${leg2Meta.color};">${formatClockHHMM(l2Board)}</span></div><div style="font-size:13px;font-weight:800;">${escapeHtml(formatStationName(route.transferStation, false))} → ${escapeHtml(formatStationName(route.end, false))}</div><div style="font-size:11.5px;color:var(--text-secondary);">${l2Catch ? escapeHtml(formatDest(l2Catch.train.dest)) : escapeHtml(formatLineName(route.endLine))} · ${escapeHtml(leg2DirText)}</div></div>
             <div class="cross-total-bar"><span>${escapeHtml(tr('crossTotalArrive')(endShort, formatClockHHMM(finalEnd)))}</span><span>${escapeHtml(formatTotalRemainingText(finalEnd))}</span></div>
@@ -5993,17 +6027,47 @@
           return;
         }
 
-        // 전체 노선 열차 위치(realtimePosition 또는 데모)에서 최대 10역/40분 이내 접근 열차 8대까지 산출
-        const allUpcoming = getApproachingTrains(route, seg.startIdx)
+        // 1차 범위(12역/40분, 최대 8대) 조회 후 탑승 가능 열차가 0대면 전체 노선 끝까지 자동 확장!
+        const fullApproaching = getApproachingTrains(route, seg.startIdx);
+        const initialWindow = fullApproaching
           .filter(item => item.stopsLeft <= 12 || item.etaSec <= 2400)
           .slice(0, 8);
+        const hasInitialCatchable = initialWindow.some(item => getLeaveByInfo(item.etaSec, route).status !== 'impossible');
+
+        let allUpcoming = initialWindow;
+        let expandedSearchUsed = false;
+        let noLiveCatchable = false;
+
+        if (!hasInitialCatchable && fullApproaching.length > 0) {
+          const allCatchable = fullApproaching.filter(item => getLeaveByInfo(item.etaSec, route).status !== 'impossible');
+          const allImpossible = fullApproaching.filter(item => getLeaveByInfo(item.etaSec, route).status === 'impossible');
+          if (allCatchable.length > 0) {
+            // 탑승 불가 열차는 가장 가까운 최대 2대만 남기고, 뒤에 탑승 가능 열차 최대 3대 추가
+            allUpcoming = [...allImpossible.slice(0, 2), ...allCatchable.slice(0, 3)];
+            expandedSearchUsed = true;
+          } else {
+            allUpcoming = allImpossible.slice(0, 2);
+            noLiveCatchable = true;
+          }
+        } else if (fullApproaching.length === 0) {
+          noLiveCatchable = true;
+        }
 
         if (allUpcoming.length === 0) {
           nextCatchEl.style.display = 'none';
           const tEl = document.getElementById('transferRecCard');
           if (tEl) tEl.style.display = 'none';
           expandBtn.style.display = 'none';
-          listEl.innerHTML = `<div class="empty-arrival">${escapeHtml(tr('emptyArrival'))}</div>`;
+          listEl.innerHTML = `
+            <div class="tt-notice-box">
+              <div>${escapeHtml(tr('emptyArrival'))}</div>
+              <button type="button" class="tt-back-btn" id="openTtFallbackBtn">시간 선택으로 다음 열차 보기</button>
+            </div>
+            <div id="ttAutoFallbackArea"></div>
+          `;
+          const fb = document.getElementById('openTtFallbackBtn');
+          if (fb) fb.addEventListener('click', () => setSubwayQueryMode('time'));
+          tryRenderTimetableFallback(route);
           return;
         }
 
@@ -6098,9 +6162,15 @@
         const visibleCount = state.showAllTrains ? allUpcoming.length : Math.min(4, allUpcoming.length);
         const displayList = allUpcoming.slice(0, visibleCount);
 
-        listEl.innerHTML = displayList.map(item => {
+        const expandedBannerHtml = expandedSearchUsed
+          ? `<div style="font-size:11.5px;font-weight:700;color:#059669;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:7px 10px;margin-bottom:8px;">${escapeHtml(getLang()==='en' ? 'Expanded search to show the next catchable trains.' : getLang()==='ru' ? 'Поиск расширен до ближайших доступных поездов.' : '현재 위치에서 탑승 가능한 다음 열차를 추가로 찾았습니다.')}</div>`
+          : '';
+        const noCatchHtml = noLiveCatchable
+          ? `<div class="tt-notice-box" style="margin-top:8px;"><div>실시간 열차 중 지금 탑승 가능한 열차가 없습니다.</div><button type="button" class="tt-back-btn" id="openTtFallbackBtn">시간 선택으로 다음 열차 보기</button></div><div id="ttAutoFallbackArea"></div>`
+          : '';
+        listEl.innerHTML = expandedBannerHtml + displayList.map(item => {
           const { train, etaSec, stopsLeft } = item;
-          const etaLabel = formatEta(etaSec, stopsLeft);
+          const etaLabel = `${formatEta(etaSec, stopsLeft)} (${formatClockHHMM(etaSec)})`;
           const posName = formatStationName(train.stationName, true);
           const posLabel = train.status === '도착'
             ? tr('posArrive')(posName)
@@ -6139,7 +6209,13 @@
               </div>
             </button>
           `;
-        }).join('');
+        }).join('') + noCatchHtml;
+
+        if (noLiveCatchable) {
+          const fb = document.getElementById('openTtFallbackBtn');
+          if (fb) fb.addEventListener('click', () => setSubwayQueryMode('time'));
+          tryRenderTimetableFallback(route);
+        }
 
         if (allUpcoming.length > 4) {
           expandBtn.style.display = 'block';
@@ -6229,7 +6305,7 @@
           const nextArr = !st.isApproach ? getApproachingTrains(route, st.globalIdx)[0] : null;
           let etaHtml = '';
           if (nextArr) {
-            const label = formatEta(nextArr.etaSec, nextArr.stopsLeft);
+            const label = `${formatEta(nextArr.etaSec, nextArr.stopsLeft)} (${formatClockHHMM(nextArr.etaSec)})`;
             etaHtml = `
               <div class="v-station-eta ${nextArr.etaSec <= 90 ? 'soon' : ''}">${escapeHtml(label)}</div>
               <div class="v-station-sub">${escapeHtml(nextArr.train.isExpress ? tr('express') : tr('local'))} · ${escapeHtml(formatDest(nextArr.train.dest))}</div>
@@ -6465,7 +6541,7 @@
                   </div>
                 </div>
                 <div class="arrival-right">
-                  <div class="arrival-eta ${item.etaSec <= 120 && item.stopsLeft <= 1 ? 'imminent' : ''}">${escapeHtml(formatEta(item.etaSec, item.stopsLeft))}</div>
+                  <div class="arrival-eta ${item.etaSec <= 120 && item.stopsLeft <= 1 ? 'imminent' : ''}">${escapeHtml(formatEta(item.etaSec, item.stopsLeft))} <span style="font-size:11.5px;font-weight:700;opacity:0.85;">(${escapeHtml(formatClockHHMM(item.etaSec))})</span></div>
                   <div class="arrival-stops-left">${item.stopsLeft === 0 ? '이번 열차' : `${item.stopsLeft}역 전`}</div>
                 </div>
               </div>
@@ -6503,7 +6579,7 @@
             <div class="kv-card">
               <div class="kv-label">${escapeHtml(tr('detailStartEta')(formatStationName(route.start, false)))}</div>
               <div class="kv-value" style="color:${startEta !== null && startEta <= 90 ? 'var(--express-color)' : 'var(--line-color)'};">
-                ${startEta === null ? escapeHtml(tr('detailPassed')) : escapeHtml(formatEta(startEta, Math.max(0, Math.ceil(Math.abs(seg.startIdx - train.pos)))))}
+                ${startEta === null ? escapeHtml(tr('detailPassed')) : escapeHtml(`${formatEta(startEta, Math.max(0, Math.ceil(Math.abs(seg.startIdx - train.pos))))} (${formatClockHHMM(startEta)})`)}
               </div>
             </div>
             <div class="kv-card">
@@ -6871,6 +6947,367 @@
       }
 
       /* ---------------- 이벤트 바인딩 ---------------- */
+      /* ---------------- 미래 출발 시각(시간표 API) 조회 ---------------- */
+      const TT_CACHE_KEY = 'subway_tt_cache_v1';
+      const TT_CODE_CACHE_KEY = 'subway_station_cd_cache_v1';
+      const TT_TTL_MS = 12 * 60 * 60 * 1000;
+
+      function getDefaultWeekTag() {
+        const d = new Date().getDay(); // 0=Sun, 6=Sat
+        if (d === 0) return '3';
+        if (d === 6) return '2';
+        return '1';
+      }
+
+      const ttState = {
+        mode: 'live', // 'live' | 'time'
+        targetTime: '12:00',
+        weekTag: getDefaultWeekTag(),
+        loading: false,
+        errorMsg: '',
+        rows: [],
+        lastKey: '',
+        stationCodeCache: {},
+        memCache: {}
+      };
+
+      function loadTtCaches() {
+        try {
+          const c = safeGetStorage(TT_CODE_CACHE_KEY);
+          if (c) ttState.stationCodeCache = JSON.parse(c) || {};
+          const m = safeGetStorage(TT_CACHE_KEY);
+          if (m) ttState.memCache = JSON.parse(m) || {};
+        } catch (e) { /* 무시 */ }
+      }
+
+      function saveTtCaches() {
+        try {
+          safeSetStorage(TT_CODE_CACHE_KEY, JSON.stringify(ttState.stationCodeCache));
+          safeSetStorage(TT_CACHE_KEY, JSON.stringify(ttState.memCache));
+        } catch (e) { /* 용량 초과 무시 */ }
+      }
+
+      function normSeoulLineName(lineName) {
+        const s = String(lineName || '').replace(/\s+/g, '');
+        if (/^[1-9]호선$/.test(s)) return '0' + s;
+        return s;
+      }
+
+      function matchStationCodeRow(rows, lineName) {
+        if (!Array.isArray(rows) || rows.length === 0) return null;
+        const target = normSeoulLineName(lineName);
+        const exact = rows.find(r => {
+          const ln = String(r.LINE_NUM || '').replace(/\s+/g, '');
+          return ln === target || ln === String(lineName || '').replace(/\s+/g, '');
+        });
+        return exact || rows[0];
+      }
+
+      async function fetchStationCode(stationName, lineName) {
+        const cacheKey = `${stationName}|${lineName}`;
+        const hit = ttState.stationCodeCache[cacheKey];
+        if (hit && hit.code && (Date.now() - hit.savedAt) < TT_TTL_MS) {
+          return hit.code;
+        }
+        const data = await proxyGetJson({ endpoint: 'stationCode', stationName });
+        const svc = data && data.SearchInfoBySubwayNameService;
+        const rows = svc && Array.isArray(svc.row) ? svc.row : (svc && svc.row ? [svc.row] : []);
+        const matched = matchStationCodeRow(rows, lineName);
+        if (!matched || !matched.STATION_CD) {
+          throw new Error('NO_STATION_CODE');
+        }
+        const code = String(matched.STATION_CD).trim();
+        ttState.stationCodeCache[cacheKey] = { code, savedAt: Date.now() };
+        saveTtCaches();
+        return code;
+      }
+
+      function parseHHMMToSec(str) {
+        const m = String(str || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+        if (!m) return -1;
+        return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] || 0);
+      }
+
+      function formatSecOfDayHHMM(sec) {
+        const norm = ((sec % 86400) + 86400) % 86400;
+        const hh = Math.floor(norm / 3600);
+        const mm = Math.floor((norm % 3600) / 60);
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      }
+
+      async function fetchAndRenderTimetable() {
+        const route = getCurrentRoute();
+        if (!route || ttState.mode !== 'time') return;
+        const isCross = isCrossLineRoute(route);
+        const leg1Dir = isCross ? inferDirection(route.line, route.start, route.transferStation) : route.direction;
+        const inoutTag = leg1Dir === 'up' ? '1' : '2';
+        const weekTag = ttState.weekTag || getDefaultWeekTag();
+        const stationName = route.start;
+
+        ttState.loading = true;
+        ttState.errorMsg = '';
+        renderTimetableList();
+
+        try {
+          const stCode = await fetchStationCode(stationName, route.line);
+          const ttKey = `${stCode}|${weekTag}|${inoutTag}`;
+          const cached = ttState.memCache[ttKey];
+          if (cached && Array.isArray(cached.rows) && (Date.now() - cached.savedAt) < TT_TTL_MS) {
+            ttState.rows = cached.rows;
+            ttState.lastKey = ttKey;
+            ttState.loading = false;
+            renderTimetableList();
+            return;
+          }
+          const data = await proxyGetJson({
+            endpoint: 'timetable',
+            stationCode: stCode,
+            weekTag,
+            inoutTag
+          });
+          const svc = data && data.SearchSTNTimeTableByIDService;
+          const rows = svc && Array.isArray(svc.row) ? svc.row : (svc && svc.row ? [svc.row] : []);
+          if (rows.length === 0) {
+            throw new Error('EMPTY_TIMETABLE');
+          }
+          ttState.rows = rows;
+          ttState.lastKey = ttKey;
+          ttState.memCache[ttKey] = { rows, savedAt: Date.now() };
+          saveTtCaches();
+        } catch (err) {
+          ttState.rows = [];
+          ttState.errorMsg = sanitizeBusErrMsg((err && err.message) || 'TIMETABLE_ERROR');
+        }
+        ttState.loading = false;
+        renderTimetableList();
+      }
+
+      function renderTimetableList() {
+        if (ttState.mode !== 'time') return;
+        const route = getCurrentRoute();
+        if (!route) return;
+        const listEl = document.getElementById('arrivalList');
+        const nextCatchEl = document.getElementById('nextCatchBar');
+        const transferEl = document.getElementById('transferRecCard');
+        const expandBtn = document.getElementById('expandTrainsBtn');
+        const hintEl = document.getElementById('ttModeHint');
+        if (nextCatchEl) nextCatchEl.style.display = 'none';
+        if (transferEl) transferEl.style.display = 'none';
+        if (expandBtn) expandBtn.style.display = 'none';
+
+        const weekLabel = ttState.weekTag === '2' ? '토요일' : (ttState.weekTag === '3' ? '휴일' : '평일');
+        if (hintEl) hintEl.textContent = `${weekLabel} · ${ttState.targetTime} 이후`;
+
+        if (ttState.loading) {
+          listEl.innerHTML = `<div class="empty-arrival">시간표를 조회하는 중입니다...</div>`;
+          return;
+        }
+        if (ttState.errorMsg || ttState.rows.length === 0) {
+          listEl.innerHTML = `
+            <div class="tt-notice-box">
+              <div><strong>이 역은 시간표 API 미제공 구간이거나 프록시 엔드포인트 추가가 필요합니다.</strong></div>
+              ${ttState.errorMsg ? `<div style="font-size:11px;margin-top:4px;color:var(--text-muted);">${escapeHtml(ttState.errorMsg)}</div>` : ''}
+              <button type="button" class="tt-back-btn" id="ttBackToLiveBtn">실시간 모드로 돌아가기</button>
+            </div>
+          `;
+          const backBtn = document.getElementById('ttBackToLiveBtn');
+          if (backBtn) backBtn.addEventListener('click', () => setSubwayQueryMode('live'));
+          return;
+        }
+
+        const targetSec = parseHHMMToSec(ttState.targetTime);
+        const walkMin = getRouteWalkMin(route);
+        const bufMin = getRouteBufferMin(route);
+        const leadSec = (walkMin + bufMin) * 60;
+        const now = new Date();
+        const nowSecOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+        const isCross = isCrossLineRoute(route);
+        const leg1Dir = isCross ? inferDirection(route.line, route.start, route.transferStation) : route.direction;
+
+        const filtered = ttState.rows
+          .map(r => {
+            const leftStr = String(r.LEFTTIME || r.ARRIVETIME || '').trim();
+            const depSec = parseHHMMToSec(leftStr);
+            const destRaw = String(r.SUBWAYENAME || '').trim();
+            const isExp = String(r.EXPRESS_YN || '').trim().toUpperCase() === 'D' || String(r.EXPRESS_YN || '').includes('급');
+            return { r, depSec, destRaw, isExp };
+          })
+          .filter(x => {
+            if (x.depSec < 0 || x.depSec < targetSec) return false;
+            if (route.line === '1호선' && x.destRaw) {
+              const fakeTrain = { dir: leg1Dir, dest: x.destRaw, isExpress: x.isExp };
+              if (!canLine1TrainServeRoute(fakeTrain, isCross ? getLeg1Route(route) : route)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => a.depSec - b.depSec)
+          .slice(0, 10);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="tt-notice-box">
+              <div>${escapeHtml(ttState.targetTime)} 이후 운행 열차가 없습니다.</div>
+              <button type="button" class="tt-back-btn" id="ttBackToLiveBtn">실시간 모드로 돌아가기</button>
+            </div>
+          `;
+          const backBtn = document.getElementById('ttBackToLiveBtn');
+          if (backBtn) backBtn.addEventListener('click', () => setSubwayQueryMode('live'));
+          return;
+        }
+
+        const isTodayWeek = ttState.weekTag === getDefaultWeekTag();
+        listEl.innerHTML = filtered.map((item, idx) => {
+          const leaveSecOfDay = item.depSec - leadSec;
+          const leaveClock = formatSecOfDayHHMM(leaveSecOfDay);
+          let statusClass = 'later';
+          let badgeText = `${leaveClock} 출발`;
+          let detailText = `역까지 ${walkMin}분 + 여유 ${bufMin}분 기준`;
+
+          if (isTodayWeek) {
+            const diffToArr = item.depSec - nowSecOfDay;
+            if (diffToArr < walkMin * 60) {
+              statusClass = 'impossible';
+              badgeText = tr('leaveImpossible');
+              detailText = `역까지 ${walkMin}분 소요 · 탑승 불가`;
+            } else if (diffToArr <= (walkMin + 3) * 60) {
+              statusClass = 'now';
+              badgeText = tr('leaveNow');
+              detailText = `${leaveClock} 출발 권장`;
+            } else {
+              badgeText = `${leaveClock} 출발`;
+              detailText = `${formatSecOfDayHHMM(item.depSec)} 열차 기준`;
+            }
+          }
+
+          return `
+            <div class="arrival-card-wrap ${idx === 0 ? 'primary' : ''} ${statusClass === 'impossible' ? 'impossible-card' : ''}">
+              <div class="arrival-card-main">
+                <div class="arrival-left">
+                  <span class="train-type-badge ${item.isExp ? 'express' : 'local'}">${escapeHtml(item.isExp ? tr('express') : tr('local'))}</span>
+                  <div class="arrival-info">
+                    <div class="arrival-dest">${escapeHtml(formatDest(item.destRaw || '-'))}</div>
+                    <div class="arrival-pos">${escapeHtml(weekLabel)} 시간표</div>
+                  </div>
+                </div>
+                <div class="arrival-right">
+                  <div class="arrival-eta">${escapeHtml(formatSecOfDayHHMM(item.depSec))}</div>
+                  <div class="arrival-stops-left">출발 예정</div>
+                </div>
+              </div>
+              <div class="leave-status-row ${statusClass}">
+                <span>${escapeHtml(detailText)}</span>
+                <span class="board-badge ${statusClass}">${escapeHtml(badgeText)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function setSubwayQueryMode(mode) {
+        ttState.mode = mode === 'time' ? 'time' : 'live';
+        const liveBtn = document.getElementById('subwayModeLiveBtn');
+        const timeBtn = document.getElementById('subwayModeTimeBtn');
+        const bar = document.getElementById('ttControlsBar');
+        const hintEl = document.getElementById('ttModeHint');
+        if (liveBtn) liveBtn.classList.toggle('active', ttState.mode === 'live');
+        if (timeBtn) timeBtn.classList.toggle('active', ttState.mode === 'time');
+        if (bar) bar.classList.toggle('open', ttState.mode === 'time');
+        if (ttState.mode === 'live') {
+          if (hintEl) hintEl.textContent = '';
+          renderHeroSummary();
+        } else {
+          fetchAndRenderTimetable();
+        }
+      }
+
+      async function tryRenderTimetableFallback(route) {
+        const area = document.getElementById('ttAutoFallbackArea');
+        if (!area || !route) return;
+        const isCross = isCrossLineRoute(route);
+        const leg1Dir = isCross ? inferDirection(route.line, route.start, route.transferStation) : route.direction;
+        const inoutTag = leg1Dir === 'up' ? '1' : '2';
+        const weekTag = getDefaultWeekTag();
+        const walkMin = getRouteWalkMin(route);
+        const bufMin = getRouteBufferMin(route);
+        const now = new Date();
+        const minArrSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + walkMin * 60;
+        try {
+          const stCode = await fetchStationCode(route.start, route.line);
+          const ttKey = `${stCode}|${weekTag}|${inoutTag}`;
+          let rows = (ttState.memCache[ttKey] && (Date.now() - ttState.memCache[ttKey].savedAt) < TT_TTL_MS)
+            ? ttState.memCache[ttKey].rows
+            : null;
+          if (!rows) {
+            const data = await proxyGetJson({ endpoint: 'timetable', stationCode: stCode, weekTag, inoutTag });
+            const svc = data && data.SearchSTNTimeTableByIDService;
+            rows = svc && Array.isArray(svc.row) ? svc.row : (svc && svc.row ? [svc.row] : []);
+            if (rows.length > 0) {
+              ttState.memCache[ttKey] = { rows, savedAt: Date.now() };
+              saveTtCaches();
+            }
+          }
+          const next = (rows || [])
+            .map(r => ({
+              depSec: parseHHMMToSec(r.LEFTTIME || r.ARRIVETIME || ''),
+              destRaw: String(r.SUBWAYENAME || '').trim(),
+              isExp: String(r.EXPRESS_YN || '').trim().toUpperCase() === 'D' || String(r.EXPRESS_YN || '').includes('급')
+            }))
+            .filter(x => x.depSec >= minArrSec && (route.line !== '1호선' || !x.destRaw || canLine1TrainServeRoute({ dir: leg1Dir, dest: x.destRaw, isExpress: x.isExp }, isCross ? getLeg1Route(route) : route)))
+            .sort((a, b) => a.depSec - b.depSec)
+            .slice(0, 3);
+          if (next.length === 0) return;
+          area.innerHTML = `<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">${next.map(it => {
+            const leaveClock = formatSecOfDayHHMM(it.depSec - (walkMin + bufMin) * 60);
+            return `<div class="arrival-card-wrap" style="padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12.5px;font-weight:800;">[${escapeHtml(it.isExp ? tr('express') : tr('local'))}] ${escapeHtml(formatDest(it.destRaw || '-'))}</span>
+                <span style="font-size:12.5px;font-weight:800;color:var(--line-color);">${escapeHtml(formatSecOfDayHHMM(it.depSec))} 출발 예정</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">시간표 기준 · ${escapeHtml(leaveClock)} 집 출발 권장</div>
+            </div>`;
+          }).join('')}</div>`;
+          // 상단 추천 배너도 시간표 기준 첫 탑승 가능 열차로 갱신
+          const nextCatchEl = document.getElementById('nextCatchBar');
+          if (nextCatchEl && next[0]) {
+            const f = next[0];
+            const leaveClock = formatSecOfDayHHMM(f.depSec - (walkMin + bufMin) * 60);
+            nextCatchEl.style.display = 'flex';
+            nextCatchEl.innerHTML = `
+              <div class="next-catch-kicker"><span>${escapeHtml(tr('nextCatchTitle'))}</span><span>시간표 기준</span></div>
+              <div class="next-catch-main">[${escapeHtml(f.isExp ? tr('express') : tr('local'))}] ${escapeHtml(formatDest(f.destRaw || '-'))} — ${escapeHtml(leaveClock)} 출발</div>
+              <div class="next-catch-sub">${escapeHtml(formatStationName(route.start, false))} ${escapeHtml(formatSecOfDayHHMM(f.depSec))} 출발 예정</div>
+            `;
+          }
+        } catch (e) { /* 시간표 미제공 역이면 위 안내 버튼만 유지 */ }
+      }
+
+      function bindTimetableEvents() {
+        loadTtCaches();
+        const weekSel = document.getElementById('ttWeekSelect');
+        if (weekSel) weekSel.value = ttState.weekTag;
+        const timeIn = document.getElementById('ttTimeInput');
+        if (timeIn) {
+          timeIn.value = ttState.targetTime;
+          timeIn.addEventListener('change', () => {
+            ttState.targetTime = timeIn.value || '12:00';
+            if (ttState.mode === 'time') renderTimetableList();
+          });
+        }
+        if (weekSel) {
+          weekSel.addEventListener('change', () => {
+            ttState.weekTag = weekSel.value || '1';
+            if (ttState.mode === 'time') fetchAndRenderTimetable();
+          });
+        }
+        const liveBtn = document.getElementById('subwayModeLiveBtn');
+        const timeBtn = document.getElementById('subwayModeTimeBtn');
+        const fetchBtn = document.getElementById('ttFetchBtn');
+        if (liveBtn) liveBtn.addEventListener('click', () => setSubwayQueryMode('live'));
+        if (timeBtn) timeBtn.addEventListener('click', () => setSubwayQueryMode('time'));
+        if (fetchBtn) fetchBtn.addEventListener('click', () => fetchAndRenderTimetable());
+      }
+
       function bindEvents() {
         document.getElementById('backdrop').addEventListener('click', closeAllSheets);
         document.querySelectorAll('[data-close-sheet]').forEach(btn => {
@@ -7379,18 +7816,12 @@
       async function refreshBusLive(showFeedback) {
         const fav = getSelectedBus();
         if (!fav) return;
-        const [arrRes, stRes, locRes] = await Promise.allSettled([
-          proxyGetJson({ endpoint: 'busArrival', stationId: fav.stationId }),
-          proxyGetJson({ endpoint: 'busRouteStation', routeId: fav.routeId }),
-          proxyGetJson({ endpoint: 'busLocation', routeId: fav.routeId })
-        ]);
-
-        const okArr = arrRes.status === 'fulfilled';
-        const okSt = stRes.status === 'fulfilled';
-        const okLoc = locRes.status === 'fulfilled';
-
-        if (!okArr && !okSt && !okLoc) {
-          const reason = sanitizeBusErrMsg((arrRes.reason && arrRes.reason.message) || (stRes.reason && stRes.reason.message) || 'NETWORK_ERROR');
+        let arrList = [];
+        try {
+          const arrJson = await proxyGetJson({ endpoint: 'busArrival', stationId: fav.stationId });
+          arrList = normalizeBusArray(arrJson && arrJson.response && arrJson.response.msgBody && arrJson.response.msgBody.busArrivalList);
+        } catch (arrErr) {
+          const reason = sanitizeBusErrMsg((arrErr && arrErr.message) || 'NETWORK_ERROR');
           seedDemoBusData(fav);
           state.activeDataSource = 'demo';
           state.fallbackNotice = reason;
@@ -7400,11 +7831,6 @@
           return;
         }
 
-        const arrJson = okArr ? arrRes.value : null;
-        const stJson = okSt ? stRes.value : null;
-        const locJson = okLoc ? locRes.value : null;
-
-        const arrList = normalizeBusArray(arrJson && arrJson.response && arrJson.response.msgBody && arrJson.response.msgBody.busArrivalList);
         // 정류장 기준 전체 도착 버스를 가장 빨리 오는 순으로 보관
         arrList.sort((a, b) => {
           const sa = Number(a.predictTimeSec1) || (Number(a.predictTime1) || 999) * 60;
@@ -7412,29 +7838,64 @@
           return sa - sb;
         });
         busState.arrivals = arrList;
-        const focusRouteId = busState.activeTimelineRouteId || fav.routeId || (arrList[0] ? String(arrList[0].routeId) : '');
-        if (focusRouteId && !busState.activeTimelineRouteId) {
-          busState.activeTimelineRouteId = focusRouteId;
-          const hit = arrList.find(a => String(a.routeId) === String(focusRouteId));
-          busState.activeTimelineRouteName = hit ? String(hit.routeName || '') : String(fav.routeName || '');
+
+        // 현재 정류장에 없는 이전 노선 ID(예: 5300)가 남아있지 않도록 유효성 검증
+        const arrRouteIds = new Set(arrList.map(a => String(a.routeId)));
+        const selNames = new Set(Array.isArray(fav.selectedRouteNames) ? fav.selectedRouteNames : []);
+        const firstMatching = selNames.size > 0
+          ? arrList.find(a => selNames.has(String(a.routeName || a.routeId || '')))
+          : arrList[0];
+
+        let focusRouteId = '';
+        if (busState.activeTimelineRouteId && (arrRouteIds.has(String(busState.activeTimelineRouteId)) || String(busState.activeTimelineRouteId) === String(fav.routeId || ''))) {
+          focusRouteId = String(busState.activeTimelineRouteId);
+        } else if (fav.routeId) {
+          focusRouteId = String(fav.routeId);
+        } else if (firstMatching && firstMatching.routeId) {
+          focusRouteId = String(firstMatching.routeId);
         }
-        busState.routeStations = normalizeBusArray(stJson && stJson.response && stJson.response.msgBody && stJson.response.msgBody.busRouteStationList);
-        busState.busLocations = normalizeBusArray(locJson && locJson.response && locJson.response.msgBody && locJson.response.msgBody.busLocationList);
+
+        if (focusRouteId) {
+          busState.activeTimelineRouteId = focusRouteId;
+          const hit = arrList.find(a => String(a.routeId) === focusRouteId);
+          busState.activeTimelineRouteName = hit ? String(hit.routeName || '') : String(fav.routeName || '');
+          const [stRes, locRes] = await Promise.allSettled([
+            proxyGetJson({ endpoint: 'busRouteStation', routeId: focusRouteId }),
+            proxyGetJson({ endpoint: 'busLocation', routeId: focusRouteId })
+          ]);
+          busState.routeStations = stRes.status === 'fulfilled'
+            ? normalizeBusArray(stRes.value && stRes.value.response && stRes.value.response.msgBody && stRes.value.response.msgBody.busRouteStationList)
+            : [];
+          busState.busLocations = locRes.status === 'fulfilled'
+            ? normalizeBusArray(locRes.value && locRes.value.response && locRes.value.response.msgBody && locRes.value.response.msgBody.busLocationList)
+            : [];
+        } else {
+          busState.activeTimelineRouteId = null;
+          busState.activeTimelineRouteName = '';
+          busState.routeStations = [];
+          busState.busLocations = [];
+        }
+
         busState.dataSource = 'live';
         busState.lastUpdatedAt = new Date();
         state.activeDataSource = 'live';
-        state.fallbackNotice = okArr ? '' : sanitizeBusErrMsg(arrRes.reason && arrRes.reason.message);
+        state.fallbackNotice = '';
         if (showFeedback) showToast(tr('busUpdatedLive'));
         renderHeader();
         renderBusAll();
       }
 
-      async function loadBusRouteTimeline(routeId, routeName) {
+      async function loadBusRouteTimeline(routeId, routeName, shouldScroll = true) {
         if (!routeId) return;
         busState.activeTimelineRouteId = String(routeId);
         busState.activeTimelineRouteName = String(routeName || '');
         busState.timelineOpen = true;
+        renderBusHero();
         renderBusTimeline();
+        if (shouldScroll) {
+          const tlCard = document.getElementById('busTimelineTitle');
+          if (tlCard && tlCard.scrollIntoView) tlCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
         if (state.settings.mode !== 'live' || String(routeId).startsWith('demo-')) {
           return;
         }
@@ -7479,6 +7940,10 @@
         scroll.querySelectorAll('[data-bus-fav-id]').forEach(btn => {
           btn.addEventListener('click', () => {
             busState.selectedId = btn.getAttribute('data-bus-fav-id');
+            busState.activeTimelineRouteId = null;
+            busState.activeTimelineRouteName = '';
+            busState.routeStations = [];
+            busState.busLocations = [];
             if (state.settings.mode === 'live') {
               refreshBusLive(false);
             } else {
@@ -7543,6 +8008,13 @@
               saveBusFavorites();
               renderBusFavorites();
               renderBusHero();
+              const nextSel = new Set(fav.selectedRouteNames || []);
+              if (nextSel.size > 0 && !nextSel.has(busState.activeTimelineRouteName)) {
+                const matchArr = (busState.arrivals || []).find(a => nextSel.has(String(a.routeName || a.routeId || '')));
+                if (matchArr && matchArr.routeId) {
+                  loadBusRouteTimeline(String(matchArr.routeId), String(matchArr.routeName || ''), false);
+                }
+              }
             });
           });
         }
@@ -7585,7 +8057,7 @@
                 <div class="arrival-left">
                   <span class="bus-type-pill" style="background:${rColor};">${escapeHtml(rName)}</span>
                   <div class="arrival-info">
-                    <div class="arrival-dest">${escapeHtml(arr.stationNm1 || arr.routeTypeName || '운행 중')}</div>
+                    <div class="arrival-dest">${escapeHtml(arr.stationNm1 || arr.routeTypeName || '운행 중')}${isActiveTimeline ? ` <span style="font-size:10px;font-weight:800;color:#059669;margin-left:4px;">노선 선택됨</span>` : ''}</div>
                     <div class="bus-attr-badges">
                       ${lowPlate ? `<span class="bus-attr-badge lowfloor">${escapeHtml(tr('busLowFloor'))}</span>` : ''}
                       ${!Number.isNaN(seatNum) && seatNum >= 0 ? `<span class="bus-attr-badge seats">${escapeHtml(tr('busSeats')(seatNum))}</span>` : ''}
@@ -7630,6 +8102,10 @@
         body.style.display = busState.timelineOpen ? 'block' : 'none';
         if (!busState.timelineOpen || !fav) return;
 
+        if (!busState.activeTimelineRouteId) {
+          body.innerHTML = `<div class="empty-arrival" style="padding:14px;">버스를 눌러 노선 위치를 확인하세요</div>`;
+          return;
+        }
         const stations = busState.routeStations || [];
         if (stations.length === 0) {
           body.innerHTML = `<div class="empty-arrival" style="padding:14px;">${escapeHtml(tr('busNoResults'))}</div>`;
@@ -7713,16 +8189,21 @@
                     const pick = JSON.parse(sb.getAttribute('data-save-stop'));
                     const newFav = {
                       id: `bus-${Date.now()}`,
-                      routeId: pick.routeId,
-                      routeName: pick.routeName,
+                      routeId: String(pick.routeId),
+                      routeName: String(pick.routeName),
                       routeTypeName: pick.routeTypeName,
-                      stationId: pick.stationId,
-                      stationName: pick.stationName,
+                      stationId: String(pick.stationId),
+                      stationManageNo: String(pick.stationManageNo || ''),
+                      stationName: String(pick.stationName),
+                      aliasName: '',
+                      selectedRouteNames: [String(pick.routeName)],
                       walkMin: 8,
                       bufferMin: 1
                     };
                     busState.favorites.unshift(newFav);
                     busState.selectedId = newFav.id;
+                    busState.activeTimelineRouteId = String(pick.routeId);
+                    busState.activeTimelineRouteName = String(pick.routeName);
                     saveBusFavorites();
                     closeAllSheets();
                     showToast(tr('busSavedToast'));
@@ -7889,7 +8370,7 @@
                   return;
                 }
                 resEl.innerHTML = arrs.map(a => `
-                  <button type="button" class="bus-result-item" data-pin-arr='${escapeHtml(JSON.stringify({ routeId: String(a.routeId), routeName: String(a.routeName || a.routeId), routeTypeName: String(a.routeTypeName || '경기버스'), stationId: info.stationId, stationName: info.stationName }))}'>
+                  <button type="button" class="bus-result-item" data-pin-arr='${escapeHtml(JSON.stringify({ routeId: String(a.routeId), routeName: String(a.routeName || a.routeId), routeTypeName: String(a.routeTypeName || '경기버스'), stationId: info.stationId, stationManageNo: info.stationManageNo || '', stationName: info.stationName }))}'>
                     <div class="bus-result-main">
                       <div class="bus-result-title">${escapeHtml(a.routeName || a.routeId)}</div>
                       <div class="bus-result-sub">${escapeHtml(info.stationName)} · ${escapeHtml(a.predictTime1 ? `${a.predictTime1}분 후` : '-')}</div>
@@ -7902,16 +8383,21 @@
                     const pick = JSON.parse(pb.getAttribute('data-pin-arr'));
                     const newFav = {
                       id: `bus-${Date.now()}`,
-                      routeId: pick.routeId,
-                      routeName: pick.routeName,
+                      routeId: String(pick.routeId),
+                      routeName: String(pick.routeName),
                       routeTypeName: pick.routeTypeName,
-                      stationId: pick.stationId,
-                      stationName: pick.stationName,
+                      stationId: String(pick.stationId),
+                      stationManageNo: String(pick.stationManageNo || ''),
+                      stationName: String(pick.stationName),
+                      aliasName: '',
+                      selectedRouteNames: [String(pick.routeName)],
                       walkMin: 8,
                       bufferMin: 1
                     };
                     busState.favorites.unshift(newFav);
                     busState.selectedId = newFav.id;
+                    busState.activeTimelineRouteId = String(pick.routeId);
+                    busState.activeTimelineRouteName = String(pick.routeName);
                     saveBusFavorites();
                     closeAllSheets();
                     showToast(tr('busSavedToast'));
@@ -7993,6 +8479,10 @@
           if (!fav) return;
           busState.favorites = busState.favorites.filter(f => f.id !== fav.id);
           busState.selectedId = busState.favorites[0].id;
+          busState.activeTimelineRouteId = null;
+          busState.activeTimelineRouteName = '';
+          busState.routeStations = [];
+          busState.busLocations = [];
           saveBusFavorites();
           seedDemoBusData(getSelectedBus());
           renderBusAll();
@@ -8033,6 +8523,7 @@
         seedDemoBusData(getSelectedBus());
         applyStaticTranslations();
         bindEvents();
+        bindTimetableEvents();
         bindBusEvents();
         renderAll();
         setActiveAppTab(busState.activeTab);
