@@ -5683,12 +5683,16 @@
           }
         }
 
-        // 급행 열차는 출발역·도착역 모두 급행 정차역(또는 실측 K급행 패턴의 의왕·금정)일 때 포함
+        // 급행 열차는 출발역·도착역 모두 실제 정차역이어야 직통으로 포함 (예: 1931 급행은 의왕·금정 통과 → 직통 제외!)
         if (train.isExpress) {
+          if (isExpressTrainSkippingStation(train, startName) || isExpressTrainSkippingStation(train, endName)) {
+            return false;
+          }
           const lineStations = LINES['1호선'].stations;
           const sSt = lineStations.find(s => normalizeTerminalName(s.name) === startName);
           const eSt = lineStations.find(s => normalizeTerminalName(s.name) === endName);
-          const isAllowedExpressStop = (st, name) => !st || st.express || LINE1_EXPRESS_STOPS.has(name);
+          const isAllowedExpressStop = (st, name) =>
+            !st || st.express || LINE1_EXPRESS_STOPS.has(name) || LINE1_CONDITIONAL_EXPRESS_STOPS.has(name);
           if (!isAllowedExpressStop(sSt, startName) || !isAllowedExpressStop(eSt, endName)) {
             return false;
           }
@@ -5697,14 +5701,32 @@
         return true;
       }
 
+      // 경부선 급행 공통 정차역 (전 급행 공통 정차 보장역)
       const LINE1_EXPRESS_STOPS = new Set([
         '용산', '노량진', '대방', '신길', '영등포', '신도림', '구로', '가산디지털단지', '금천구청',
-        '안양', '금정', '의왕', '성균관대', '수원', '병점', '오산', '서정리', '평택지제', '평택',
+        '안양', '성균관대', '수원', '병점', '오산', '서정리', '평택지제', '평택',
         '성환', '두정', '천안', '아산', '온양온천', '신창'
       ]);
+      // 일부 급행(A급행)만 정차하고 B급행 등은 통과하는 조건부 급행 정차역
+      const LINE1_CONDITIONAL_EXPRESS_STOPS = new Set(['금정', '의왕']);
+      // 실측 제보된 의왕·금정 통과(미정차) 급행 열차 번호 (예: 천안행 급행 1931)
+      const LINE1_EXPRESS_SKIP_UIWANG_NUMS = new Set(['1931']);
+
+      function isExpressTrainSkippingStation(train, stationName) {
+        if (!train || !train.isExpress) return false;
+        const st = normalizeTerminalName(stationName);
+        const tNum = String(train.trainNo || '').replace(/\D/g, '');
+        if (LINE1_CONDITIONAL_EXPRESS_STOPS.has(st) && LINE1_EXPRESS_SKIP_UIWANG_NUMS.has(tNum)) {
+          return true;
+        }
+        return false;
+      }
 
       function canTrainReachStation(train, fromName, toName, direction) {
         if (train.dir !== direction) return false;
+        if (train.isExpress && (isExpressTrainSkippingStation(train, fromName) || isExpressTrainSkippingStation(train, toName))) {
+          return false;
+        }
         const fromM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(normalizeTerminalName(fromName));
         const toM = LINE1_MAINLINE_SOUTH_TO_NORTH.indexOf(normalizeTerminalName(toName));
         if (fromM < 0 || toM < 0) return false;
@@ -5763,7 +5785,7 @@
 
         trains.forEach(leg1 => {
           const leg1StartEta = computeTrainEtaSec(leg1, startIdx, route.line);
-          if (leg1StartEta === null || leg1StartEta > 2400) return;
+          if (leg1StartEta === null || leg1StartEta > 5400) return;
           const leave1 = getLeaveByInfo(leg1StartEta, route);
           if (leave1.status === 'impossible') return;
 
@@ -6191,7 +6213,7 @@
                   <span class="train-type-badge ${train.isExpress ? 'express' : 'local'}">${escapeHtml(train.isExpress ? tr('express') : tr('local'))}</span>
                   <div class="arrival-info">
                     <div class="arrival-dest">${escapeHtml(formatDest(train.dest))} <span style="font-weight:500;font-size:11.5px;color:var(--text-muted);">${escapeHtml(train.trainNo)}</span></div>
-                    <div class="arrival-pos">${escapeHtml(posLabel)}</div>
+                    <div class="arrival-pos">${escapeHtml(posLabel)}${train.isExpress && route.line === '1호선' && (LINE1_CONDITIONAL_EXPRESS_STOPS.has(normalizeTerminalName(route.start)) || LINE1_CONDITIONAL_EXPRESS_STOPS.has(normalizeTerminalName(route.end))) ? ` <span style="font-size:10px;font-weight:700;color:#B45309;">· 일부 급행 정차(열차번호 확인)</span>` : ''}</div>
                   </div>
                 </div>
                 <div class="arrival-right">
