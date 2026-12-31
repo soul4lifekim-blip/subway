@@ -5433,12 +5433,14 @@
         '성균관대|수원': 300
       };
 
-      function pairKey(a, b) {
-        return [normalizeTerminalName(a), normalizeTerminalName(b)].sort().join('|');
+      function lookupSegSec(table, a, b) {
+        const na = normalizeTerminalName(a);
+        const nb = normalizeTerminalName(b);
+        return table[na + '|' + nb] || table[nb + '|' + na] || null;
       }
 
       function getLocalStepSec(a, b) {
-        return LINE1_LOCAL_SEG_SEC[pairKey(a, b)] || 140;
+        return lookupSegSec(LINE1_LOCAL_SEG_SEC, a, b) || 140;
       }
 
       function getSecPerStop(isExpress) {
@@ -5473,12 +5475,16 @@
           while ((dirStep > 0 && cur < clampedTo) || (dirStep < 0 && cur > clampedTo)) {
             const curName = stations[cur].name;
             let matched = false;
-            // 다음 급행 정차역까지 실측 급행 구간 탐색
-            if (LINE1_EXPRESS_STOPS.has(normalizeTerminalName(curName))) {
+            // 다음 급행 정차역까지 실측 급행 구간 탐색 (조건부 정차역 금정·의왕 포함)
+            const isExpTableStop = (n) => {
+              const nm = normalizeTerminalName(n);
+              return LINE1_EXPRESS_STOPS.has(nm) || (typeof LINE1_CONDITIONAL_EXPRESS_STOPS !== 'undefined' && LINE1_CONDITIONAL_EXPRESS_STOPS.has(nm));
+            };
+            if (isExpTableStop(curName)) {
               for (let next = cur + dirStep; dirStep > 0 ? next <= clampedTo : next >= clampedTo; next += dirStep) {
                 const nextName = stations[next].name;
-                if (LINE1_EXPRESS_STOPS.has(normalizeTerminalName(nextName))) {
-                  const expSec = LINE1_EXPRESS_SEG_SEC[pairKey(curName, nextName)];
+                if (isExpTableStop(nextName)) {
+                  const expSec = lookupSegSec(LINE1_EXPRESS_SEG_SEC, curName, nextName);
                   if (expSec) {
                     const span = Math.abs(next - cur);
                     if (cur === intFrom && frac > 0) {
@@ -5709,14 +5715,14 @@
       ]);
       // 일부 급행(A급행)만 정차하고 B급행 등은 통과하는 조건부 급행 정차역
       const LINE1_CONDITIONAL_EXPRESS_STOPS = new Set(['금정', '의왕']);
-      // 실측 제보된 의왕·금정 통과(미정차) 급행 열차 번호 (예: 천안행 급행 1931)
+      // 실측 제보된 의왕역 통과(미정차) 급행 열차 번호 (예: #K1931 천안 급행은 금정 정차, 의왕 통과!)
       const LINE1_EXPRESS_SKIP_UIWANG_NUMS = new Set(['1931']);
 
       function isExpressTrainSkippingStation(train, stationName) {
         if (!train || !train.isExpress) return false;
         const st = normalizeTerminalName(stationName);
         const tNum = String(train.trainNo || '').replace(/\D/g, '');
-        if (LINE1_CONDITIONAL_EXPRESS_STOPS.has(st) && LINE1_EXPRESS_SKIP_UIWANG_NUMS.has(tNum)) {
+        if (st === '의왕' && LINE1_EXPRESS_SKIP_UIWANG_NUMS.has(tNum)) {
           return true;
         }
         return false;
@@ -5747,8 +5753,11 @@
           }
         }
         if (train.isExpress) {
-          if (!LINE1_EXPRESS_STOPS.has(normalizeTerminalName(fromName)) ||
-              !LINE1_EXPRESS_STOPS.has(normalizeTerminalName(toName))) {
+          const fn = normalizeTerminalName(fromName);
+          const tn = normalizeTerminalName(toName);
+          const okFrom = LINE1_EXPRESS_STOPS.has(fn) || (LINE1_CONDITIONAL_EXPRESS_STOPS.has(fn) && !isExpressTrainSkippingStation(train, fn));
+          const okTo = LINE1_EXPRESS_STOPS.has(tn) || (LINE1_CONDITIONAL_EXPRESS_STOPS.has(tn) && !isExpressTrainSkippingStation(train, tn));
+          if (!okFrom || !okTo) {
             return false;
           }
         }
@@ -5825,12 +5834,17 @@
               // 직통보다 최소 60초(1분) 이상 빠를 때만 후보로 채택
               if (directEndEtaSec !== Infinity && (directEndEtaSec - totalEndEtaSec) < 60) return;
 
-              if (!best || totalEndEtaSec < best.totalEndEtaSec) {
+              const isSameTrainPair = best && leg1.id === best.leg1.id && leg2.id === best.leg2.id;
+              const isBetter = !best
+                || totalEndEtaSec < best.totalEndEtaSec
+                || (totalEndEtaSec === best.totalEndEtaSec && isSameTrainPair && stopCount1 < best.stopCount1);
+              if (isBetter) {
                 best = {
                   type: isShortTurnHub ? 'short_hub' : 'local_express',
                   leg1,
                   leg2,
                   hubName: hubStation.name,
+                  stopCount1,
                   leg1StartEta,
                   leave1,
                   arrAtHSec,
